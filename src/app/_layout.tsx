@@ -4,6 +4,10 @@ import { useFonts } from "expo-font";
 import "../../global.css"
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+export const unstable_settings = {
+  anchor: "(maintabs)",
+};
+
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     "Google-sans": require("../../assets/fonts/GoogleSans.ttf"),
@@ -35,14 +39,14 @@ export default function RootLayout() {
       </View>
     );
   }
+  
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
     <Stack>
       <Stack.Screen name="(maintabs)" options={{ headerShown: false }} />
-      {/* <Stack.Screen name="ActiveDeliveryDetails" options={{ headerShown: false }} />
-      <Stack.Screen name="ActivePickupDetails" options={{ headerShown: false }} /> */}
       <Stack.Screen name="(supporttabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="(wauth)" options={{ headerShown: false }} />
     </Stack>
     </GestureHandlerRootView>
   );
