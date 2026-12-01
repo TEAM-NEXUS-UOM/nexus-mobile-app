@@ -54,7 +54,7 @@ const CheckInCard3 = () => {
           onPress={checkCheckedIn}
         >
           <Text
-            className={`${isCheckedIn ? "text-[#34C759]" : "text-[#FF383C]"} text-center text-xl font-Poppins-SemiBold`}
+            className={`${isCheckedIn ? "text-[#34C759]" : "text-[#FF383C]"} text-center text-xl font-Poppins-Medium`}
           >
             {isCheckedIn ? "Check-In" : "Check-Out"}
           </Text>
