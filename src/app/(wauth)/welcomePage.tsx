@@ -40,7 +40,7 @@ const WelcomePage = () => {
       <View className="flex-row mx-4 mb-6 gap-4">
 
         <Pressable
-          onPress={() => router.push("/login")}
+          onPress={() => router.push("/(wauth)/loginscreen")}
           className="flex-1 bg-[#2A44D4] py-3 rounded-full items-center"
         >
           <Text className="font-Poppins-Medium text-white text-lg">
@@ -49,7 +49,7 @@ const WelcomePage = () => {
         </Pressable>
 
         <Pressable
-          onPress={() => router.push("/signup")}
+          onPress={() => router.push('/(wauth)/signunscreen')}
           className="flex-1 border-2 border-[#2A44D4] py-3 rounded-full items-center"
         >
           <Text className="font-Poppins-Medium text-[#2A44D4] text-lg">

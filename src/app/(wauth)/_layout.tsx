@@ -12,6 +12,8 @@ export default function RootLayout() {
     <Stack>
      
       <Stack.Screen name="welcomePage" options={{ headerShown: false }} />
+      <Stack.Screen name="loginscreen" options={{ headerShown: false }} />
+      <Stack.Screen name="signupscreen" options={{ headerShown: false }} />
       
       
      
