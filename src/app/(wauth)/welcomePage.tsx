@@ -1,4 +1,3 @@
-
 import { View, Text, Pressable } from "react-native";
 import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,7 +14,6 @@ const WelcomePage = () => {
       edges={["top", "left", "right"]}
     >
       <View className="flex-1 items-center justify-center">
-
         <LottieView
           source={Images.delivey_animation}
           autoPlay
@@ -38,25 +36,21 @@ const WelcomePage = () => {
 
       {/* Buttons */}
       <View className="flex-row mx-4 mb-6 gap-4">
-
         <Pressable
           onPress={() => router.push("/(wauth)/loginscreen")}
           className="flex-1 bg-[#2A44D4] py-3 rounded-full items-center"
         >
-          <Text className="font-Poppins-Medium text-white text-lg">
-            Log in
-          </Text>
+          <Text className="font-Poppins-Medium text-white text-lg">Log in</Text>
         </Pressable>
 
         <Pressable
-          onPress={() => router.push('/(wauth)/signunscreen')}
+          onPress={() => router.push("/(wauth)/signupscreen")}
           className="flex-1 border-2 border-[#2A44D4] py-3 rounded-full items-center"
         >
           <Text className="font-Poppins-Medium text-[#2A44D4] text-lg">
-            Sign up
+            Register
           </Text>
         </Pressable>
-
       </View>
     </SafeAreaView>
   );
