@@ -100,7 +100,7 @@ import {
               </Pressable>
 
               <Pressable
-                onPress={() => router.push("/(wauth)/loginscreen")}
+                onPress={() => router.push("/(wauth)/forgotPassword")}
                 className="py-4 rounded-full items-center"
               >
                 <Text className="font-Poppins-Medium text-gray text-md">
