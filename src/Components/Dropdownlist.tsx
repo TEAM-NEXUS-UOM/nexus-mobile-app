@@ -18,14 +18,23 @@ import React, { useState } from 'react';
 
 interface prop{
   type:number
+  alerts:boolean
+  func(x:number):void
 }
 
-  const Dropdownlist = ({type}:prop) => {
+  const Dropdownlist = ({type,func,alerts}:prop) => {
     const [value, setValue] = useState(null);
+
+    const [changeBorder,setChangeBorder] = useState<boolean>(false);
+
+    
+
+
+
 
     return (
       <Dropdown
-        style={styles.dropdown}
+        style={[styles.dropdown,alerts?styles.error:styles.normal]}
         placeholderStyle={styles.placeholderStyle}
         selectedTextStyle={styles.selectedTextStyle}
         inputSearchStyle={styles.inputSearchStyle}
@@ -40,6 +49,7 @@ interface prop{
         value={value}
         onChange={item => {
           setValue(item.value);
+          func(item.value);
         }}
         
       />
@@ -53,7 +63,7 @@ interface prop{
 
       marginTop: 8,
       height: 50,
-      borderColor:"#E3E6EB",
+      
       borderWidth: 2,
       padding:16,
       borderRadius:14,
@@ -83,4 +93,11 @@ interface prop{
       fontFamily:"Poppins-Medium",
       color:"gray"
     },
+    normal:{
+      borderColor:"#E3E6EB",
+
+    },
+    error:{
+      borderColor:"red"
+    }
   });

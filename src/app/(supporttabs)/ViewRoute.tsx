@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter,useLocalSearchParams } from 'expo-router';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
-import MapView from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 import Feather from '@expo/vector-icons/Feather'
 import EvilIcons from '@expo/vector-icons/EvilIcons'
 
@@ -20,14 +20,50 @@ const ViewRoute = () => {
   return (
     <View className="flex-1">
       <MapView
-        style={StyleSheet.absoluteFill}
-        initialRegion={{
-          latitude: 7.8731,
-          longitude: 80.7718,
-          latitudeDelta: 3.5,
-          longitudeDelta: 3.5,
-        }}
-      />
+  style={StyleSheet.absoluteFill}
+  initialRegion={{
+    latitude: 6.8982,
+    longitude: 79.9270,
+    latitudeDelta: 0.30,
+    longitudeDelta: 0.15,
+  }}
+>
+  {/* Starting location */}
+  <Marker
+    coordinate={{
+      latitude: 6.7955,
+      longitude: 79.9000,
+    }}
+    title="University of Moratuwa"
+    description="Starting location"
+    pinColor="green"
+  />
+
+  {/* Destination */}
+  <Marker
+    coordinate={{
+      latitude: 7.0010,
+      longitude: 79.9540,
+    }}
+    title="Kadawatha"
+    description="Destination"
+    pinColor="red"
+  />
+
+  {/* Sample route */}
+  <Polyline
+    coordinates={[
+      { latitude: 6.7955, longitude: 79.9000 },
+      { latitude: 6.8300, longitude: 79.9050 },
+      { latitude: 6.8700, longitude: 79.9150 },
+      { latitude: 6.9100, longitude: 79.9250 },
+      { latitude: 6.9500, longitude: 79.9400 },
+      { latitude: 7.0010, longitude: 79.9540 },
+    ]}
+    strokeColor="#2A44D4"
+    strokeWidth={5}
+  />
+</MapView>
 
       <SafeAreaView
         className="px-4"
