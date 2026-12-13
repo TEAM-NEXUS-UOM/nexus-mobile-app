@@ -13,60 +13,30 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Feather from "@expo/vector-icons/Feather";
 
+import { Formik } from "formik";
+import * as Yup from "yup";
+
 import DropdownComponent from "@/Components/Dropdownlist";
 import ImagePickerExample from "@/Components/ImagePicker";
-import { useState } from "react";
+
+// Validation schema
+const validationSchema = Yup.object({
+  typeOfComplaint: Yup.number()
+    .notOneOf([0], "Please select a complaint type")
+    .required("Complaint type is required"),
+
+  briefComplaint: Yup.string()
+    .trim()
+    .min(5, "Minimum 5 characters required")
+    .required("Please enter a complaint"),
+});
 
 const ActiveDeliveryDetails = () => {
   const router = useRouter();
-
-  // Form states
-  const [typeOfComplaint, setTypeOfComplaint] = useState<number>(0);
-  const [briefComplaint, setBriefComplaint] = useState<string>("");
-  const [additionalComplaint, setAdditionalComplaint] = useState<string>("");
-
-  // Validation errors
-  const [errors, setErrors] = useState<boolean[]>([false, false]);
-
-  // Dropdown handler
-  const handleDropdown = (type: number) => {
-    setTypeOfComplaint(type);
-
-    // Clear dropdown error
-    setErrors((prev) =>
-      prev.map((item, index) => index === 0 ? false : item)
-    );
-  };
-
-  // Validate form
-  const validateForm = () => {
-    const newErrors = [
-      typeOfComplaint === 0,
-      briefComplaint.trim().length < 5,
-    ];
-
-    setErrors(newErrors);
-
-    return !newErrors.some(Boolean);
-  };
-
-  // Submit handler
-  const handleSubmit = () => {
-    if (validateForm()) {
-      Alert.alert("Success", "Submitted for review");
-
-      console.log({
-        typeOfComplaint,
-        briefComplaint: briefComplaint.trim(),
-        additionalComplaint: additionalComplaint.trim(),
-      });
-
-      // Call your backend API here
-    }
-  };
 
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
@@ -88,101 +58,144 @@ const ActiveDeliveryDetails = () => {
           </Text>
         </View>
 
-        <ScrollView
-          className="flex-1"
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
+        <Formik
+          initialValues={{
+            typeOfComplaint: 0,
+            briefComplaint: "",
+            additionalComplaint: "",
+          }}
+          validationSchema={validationSchema}
+          onSubmit={(values) => {
+            Alert.alert("Success", "Submitted for review");
+
+            console.log({
+              typeOfComplaint: values.typeOfComplaint,
+              briefComplaint: values.briefComplaint.trim(),
+              additionalComplaint: values.additionalComplaint.trim(),
+            });
+
+            // Call your backend API here
+          }}
         >
-          <View className="m-2 p-2">
+          {({
+            values,
+            errors,
+            touched,
+            handleChange,
+            handleBlur,
+            handleSubmit,
+            setFieldValue,
+            setFieldTouched,
+          }) => (
+            <>
+              <ScrollView
+                className="flex-1"
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled"
+              >
+                <View className="m-2 p-2">
 
-            {/* Complaint type */}
-            <Text className="px-2 font-Poppins-Medium text-lg mt-4">
-              Type of the complaint
-            </Text>
+                  {/* Complaint type */}
+                  <Text className="px-2 font-Poppins-Medium text-lg mt-4">
+                    Type of the complaint {values.typeOfComplaint}
+                  </Text>
 
-            <DropdownComponent
-              type={0}
-              func={handleDropdown}
-              alerts={errors[0]}
-            />
+                  <DropdownComponent
+                    type={0}
+                    func={(type: number) => {
+                      setFieldValue("typeOfComplaint", type);
+                      setFieldTouched("typeOfComplaint", true, false);
+                    }}
+                    alerts={!!errors.typeOfComplaint
+                    }
+                  />
 
-            {/* Brief complaint */}
-            <Text className="px-2 font-Poppins-Medium text-lg mt-4">
-              Complaint (in brief)
-            </Text>
+                  {touched.typeOfComplaint &&
+                    errors.typeOfComplaint && (
+                      <Text className="text-red-500 text-sm ml-2 mt-1">
+                        {errors.typeOfComplaint}
+                      </Text>
+                    )}
 
-            <View
-              className={`flex-row bg-white p-4 rounded-[14px] mt-2 border-2 ${
-                errors[1] ? "border-red-500" : "border-[#E3E6EB]"
-              } items-center`}
-            >
-              <TextInput
-                className="flex-1 ml-2 font-Poppins-Medium"
-                placeholderTextColor="gray"
-                placeholder="Type here"
-                value={briefComplaint}
-                onChangeText={(text) => {
-                  setBriefComplaint(text);
+                  {/* Brief complaint */}
+                  <Text className="px-2 font-Poppins-Medium text-lg mt-4">
+                    Complaint (in brief)
+                  </Text>
 
-                  if (text.trim().length >= 5) {
-                    setErrors((prev) =>
-                      prev.map((item, index) =>
-                        index === 1 ? false : item
-                      )
-                    );
-                  }
-                }}
-              />
-            </View>
+                  <View
+                    className={`flex-row bg-white p-4 rounded-[14px] mt-2 border-2 ${
+                      touched.briefComplaint && errors.briefComplaint
+                        ? "border-red-500"
+                        : "border-[#E3E6EB]"
+                    } items-center`}
+                  >
+                    <TextInput
+                      className="flex-1 ml-2 font-Poppins-Medium"
+                      placeholderTextColor="gray"
+                      placeholder="Type here"
+                      value={values.briefComplaint}
+                      onChangeText={handleChange("briefComplaint")}
+                      onBlur={handleBlur("briefComplaint")}
+                    />
+                  </View>
 
-            {/* Additional comments */}
-            <Text className="px-2 font-Poppins-Medium text-lg mt-4">
-              Additional Comments
-            </Text>
+                  {touched.briefComplaint &&
+                    errors.briefComplaint && (
+                      <Text className="text-red-500 text-sm ml-2 mt-1">
+                        {errors.briefComplaint}
+                      </Text>
+                    )}
 
-            <View className="flex-row bg-white p-4 rounded-[14px] my-2 border-2 border-[#E3E6EB] items-start">
-              <Feather
-                name="edit-3"
-                size={20}
-                color="gray"
-                style={{ marginTop: 4 }}
-              />
+                  {/* Additional comments */}
+                  <Text className="px-2 font-Poppins-Medium text-lg mt-4">
+                    Additional Comments
+                  </Text>
 
-              <TextInput
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-                className="flex-1 ml-2 font-Poppins-Medium"
-                style={{ minHeight: 100 }}
-                placeholderTextColor="gray"
-                placeholder="Type here"
-                value={additionalComplaint}
-                onChangeText={setAdditionalComplaint}
-              />
-            </View>
+                  <View className="flex-row bg-white p-4 rounded-[14px] my-2 border-2 border-[#E3E6EB] items-start">
+                    <Feather
+                      name="edit-3"
+                      size={20}
+                      color="gray"
+                      style={{ marginTop: 4 }}
+                    />
 
-            {/* Attachments */}
-            <Text className="px-2 font-Poppins-Medium text-lg mt-2">
-              Upload photos or documents
-            </Text>
+                    <TextInput
+                      multiline
+                      numberOfLines={4}
+                      textAlignVertical="top"
+                      className="flex-1 ml-2 font-Poppins-Medium"
+                      style={{ minHeight: 100 }}
+                      placeholderTextColor="gray"
+                      placeholder="Type here"
+                      value={values.additionalComplaint}
+                      onChangeText={handleChange("additionalComplaint")}
+                    />
+                  </View>
 
-            <ImagePickerExample />
+                  {/* Attachments */}
+                  <Text className="px-2 font-Poppins-Medium text-lg mt-2">
+                    Upload photos or documents
+                  </Text>
 
-          </View>
-        </ScrollView>
+                  <ImagePickerExample />
 
-        {/* Submit */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleSubmit}
-        >
-          <View className="bg-[#2A44D4] rounded-[24px] p-4 m-2 items-center justify-center">
-            <Text className="font-Poppins-SemiBold text-xl text-white">
-              Submit for review
-            </Text>
-          </View>
-        </TouchableOpacity>
+                </View>
+              </ScrollView>
 
+              {/* Submit */}
+              <TouchableOpacity
+                activeOpacity={0.8}
+                onPress={() => handleSubmit()}
+              >
+                <View className="bg-[#2A44D4] rounded-[24px] p-4 m-2 items-center justify-center">
+                  <Text className="font-Poppins-SemiBold text-xl text-white">
+                    Submit for review
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </>
+          )}
+        </Formik>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
