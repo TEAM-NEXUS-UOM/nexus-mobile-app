@@ -5,8 +5,12 @@ import LottieView from "lottie-react-native";
 import { useRouter } from "expo-router";
 import { Images } from "@/assets/assets";
 
-const WelcomePage = () => {
+
+
+const index = () => {
   const router = useRouter();
+
+  
 
   return (
     <SafeAreaView
@@ -56,4 +60,4 @@ const WelcomePage = () => {
   );
 };
 
-export default WelcomePage;
+export default index;

@@ -5,7 +5,7 @@ import LottieView from "lottie-react-native";
 import { useRouter } from "expo-router";
 import { Images } from "@/assets/assets";
 
-const WelcomePage = () => {
+const forgotPassword = () => {
   const router = useRouter();
 
   return (
@@ -41,4 +41,4 @@ const WelcomePage = () => {
   );
 };
 
-export default WelcomePage;
+export default forgotPassword;

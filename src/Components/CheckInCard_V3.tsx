@@ -1,7 +1,8 @@
 import { View, Text, TouchableOpacity } from "react-native";
-import React, { useState } from "react";
+import React, { useState,useContext } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { AuthContext } from "@/context/AuthContext";
 
 
 const CheckInCard3 = () => {
@@ -16,6 +17,8 @@ const CheckInCard3 = () => {
     day: "numeric",
     month: "long",
   });
+
+  const authContext = useContext(AuthContext);
   return (
     <LinearGradient
       style={{ borderRadius: 24, marginHorizontal: 4 }}
@@ -51,7 +54,15 @@ const CheckInCard3 = () => {
         </View>
         <TouchableOpacity
           className="bg-[white] my-4 p-4 rounded-[24px]"
-          onPress={checkCheckedIn}
+          onPress={async()=>{
+            try{
+              checkCheckedIn();
+              await authContext?.logout()
+            }
+            catch(err){
+              console.log(err);
+            }
+          }}
         >
           <Text
             className={`${isCheckedIn ? "text-[#34C759]" : "text-[#FF383C]"} text-center text-xl font-Poppins-Medium`}
