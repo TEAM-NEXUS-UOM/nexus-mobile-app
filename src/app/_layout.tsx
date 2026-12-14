@@ -7,12 +7,12 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider, AuthContext } from "@/context/AuthContext";
 import { useContext } from "react";
 
-// Your existing font configuration remains unchanged.
+
 
 function RootNavigator() {
   const auth = useContext(AuthContext);
-
-  if (!auth) {
+  // loading screen
+  if (!auth || auth.isLoading) {
     return (
       <View className="flex-1 justify-center items-center bg-white">
         <ActivityIndicator size="large" color="#2A44D4" />

@@ -24,3 +24,10 @@ export const login = async<LoginResponse>(email:string,password:string)=>{
     return response.data;
 
 }
+
+export const checkAuth = async() =>{
+    const response = await api.get("/api/auth/me")
+    return response.data;
+        
+    
+}
