@@ -45,7 +45,8 @@
           "cameraPermission": "The app accesses your camera so you can take photos for complaints.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

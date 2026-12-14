@@ -1,12 +1,42 @@
-import { Stack } from "expo-router";
-import { ActivityIndicator,View } from "react-native";
-import { useFonts } from "expo-font";
-import "../../global.css"
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-export const unstable_settings = {
-  anchor: "(maintabs)",
-};
+import { Stack } from "expo-router";
+import { ActivityIndicator, View } from "react-native";
+import { useFonts } from "expo-font";
+import "../../global.css";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { AuthProvider, AuthContext } from "@/context/AuthContext";
+import { useContext } from "react";
+
+// Your existing font configuration remains unchanged.
+
+function RootNavigator() {
+  const auth = useContext(AuthContext);
+
+  if (!auth) {
+    return (
+      <View className="flex-1 justify-center items-center bg-white">
+        <ActivityIndicator size="large" color="#2A44D4" />
+      </View>
+    );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+
+      {/* Protected application screens */}
+      <Stack.Protected guard={auth.isAuthenticated}>
+        <Stack.Screen name="(maintabs)" />
+        <Stack.Screen name="(supporttabs)" />
+      </Stack.Protected>
+
+      {/* Authentication screens */}
+      <Stack.Protected guard={!auth.isAuthenticated}>
+        <Stack.Screen name="(wauth)" />
+      </Stack.Protected>
+
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -35,19 +65,16 @@ export default function RootLayout() {
   if (!fontsLoaded) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator />
+        <ActivityIndicator size="large" color="#2A44D4" />
       </View>
     );
   }
-  
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-    <Stack>
-      <Stack.Screen name="(maintabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="(supporttabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="(wauth)" options={{ headerShown: false }} />
-    </Stack>
-    </GestureHandlerRootView>
+    <AuthProvider>
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <RootNavigator />
+      </GestureHandlerRootView>
+    </AuthProvider>
   );
 }

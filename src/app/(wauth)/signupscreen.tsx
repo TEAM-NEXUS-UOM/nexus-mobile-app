@@ -16,7 +16,7 @@ import AntDesign from "@expo/vector-icons/AntDesign";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
-const WelcomePage = () => {
+const signupscreen = () => {
   const router = useRouter();
 
   const validationSchema = Yup.object({
@@ -235,4 +235,4 @@ const WelcomePage = () => {
   );
 };
 
-export default WelcomePage;
+export default signupscreen;

@@ -1,22 +1,36 @@
+import React from "react";
+
 import {
   View,
   Text,
+  TextInput,
   Pressable,
+  ScrollView,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
-  TextInput,
 } from "react-native";
-import React from "react";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
+import { useContext } from "react";
+import { AuthContext } from "@/context/AuthContext";
+import { ActivityIndicator } from "react-native";
+
 import { Formik } from "formik";
 import * as Yup from "yup";
-import AntDesign from '@expo/vector-icons/AntDesign';
 
-const WelcomePage = () => {
+import api from "@/api/api";
+import { saveToken } from "@/services/tokenService";
+import { login } from "@/services/authService";
+import axios from "axios";
+
+import AntDesign from "@expo/vector-icons/AntDesign";
+import FontAwesome6 from "@expo/vector-icons/FontAwesome6";
+import { Try } from "expo-router/build/views/Try.js";
+
+const loginscreen = () => {
   const router = useRouter();
+  const authContext = useContext(AuthContext);
 
   const validationSchema = Yup.object({
     Username: Yup.string()
@@ -50,11 +64,34 @@ const WelcomePage = () => {
 
           validationSchema={validationSchema}
 
-          onSubmit={(values) => {
-            console.log(values);
+          onSubmit={async (values, { setSubmitting }) => {
+            try {
+              await authContext!.login(values.Username, values.Password);
+
+              alert("Login Succesfull");
+
+              router.navigate("/(maintabs)");
+            } catch (error) {
+              if (axios.isAxiosError(error)) {
+                if (!error.response) {
+                  alert(
+                    "Cannot connect to the server. Please check your internet connection or try again later."
+                  );
+                } else {
+                  alert(
+                    error.response.data?.message || "Invalid email or password."
+                  );
+                }
+              } else {
+                alert("Something went wrong.");
+              }
+            }
+            finally{
+              setSubmitting(false);
+            }
           }}
         >
-          {({ values, handleChange, handleSubmit, touched, errors }) => (
+          {({ values, handleChange, handleSubmit, touched, errors,isSubmitting }) => (
             <>
               <View className="flex-1 px-6">
                 {/* Scrollable Content */}
@@ -84,11 +121,13 @@ const WelcomePage = () => {
                   {/* Input Fields */}
                   <View className="w-full gap-4">
                     {/* Username */}
-                    <View className={`flex-row bg-white p-4 rounded-[14px] border-2 ${
-                      touched.Username && errors.Username
-                        ? "border-red-500"
-                        : "border-[#E3E6EB]"
-                    }  items-center`}>
+                    <View
+                      className={`flex-row bg-white p-4 rounded-[14px] border-2 ${
+                        touched.Username && errors.Username
+                          ? "border-red-500"
+                          : "border-[#E3E6EB]"
+                      }  items-center`}
+                    >
                       <FontAwesome6 name="user" size={20} color="gray" />
 
                       <TextInput
@@ -100,12 +139,16 @@ const WelcomePage = () => {
                       />
                     </View>
                     {touched.Username && errors.Username && (
-                     <View className="flex-row items-center">
-                     <AntDesign name="info-circle" size={15} color="#ef4444" />
-                   <Text className="text-red-500 text-sm ml-2">
-                     {errors.Username}
-                   </Text>
-                   </View>
+                      <View className="flex-row items-center">
+                        <AntDesign
+                          name="info-circle"
+                          size={15}
+                          color="#ef4444"
+                        />
+                        <Text className="text-red-500 text-sm ml-2">
+                          {errors.Username}
+                        </Text>
+                      </View>
                     )}
 
                     {/* Password */}
@@ -129,10 +172,14 @@ const WelcomePage = () => {
                     </View>
                     {touched.Password && errors.Password && (
                       <View className="flex-row items-center">
-                        <AntDesign name="info-circle" size={15} color="#ef4444" />
-                      <Text className="text-red-500 text-sm ml-2">
-                        {errors.Password}
-                      </Text>
+                        <AntDesign
+                          name="info-circle"
+                          size={15}
+                          color="#ef4444"
+                        />
+                        <Text className="text-red-500 text-sm ml-2">
+                          {errors.Password}
+                        </Text>
                       </View>
                     )}
                   </View>
@@ -142,8 +189,9 @@ const WelcomePage = () => {
                 <View className="gap-4 pt-4 pb-6 my-3">
                   <Pressable
                     onPress={() => handleSubmit()}
-                    className="bg-[#2A44D4] py-4 rounded-full items-center"
+                    className="flex-row items-center justify-center gap-4 bg-[#2A44D4] py-4 rounded-full items-center"
                   >
+                    {isSubmitting &&  <ActivityIndicator color="white" />}
                     <Text className="font-Poppins-Medium text-white text-lg">
                       Log in
                     </Text>
@@ -167,4 +215,4 @@ const WelcomePage = () => {
   );
 };
 
-export default WelcomePage;
+export default loginscreen;
