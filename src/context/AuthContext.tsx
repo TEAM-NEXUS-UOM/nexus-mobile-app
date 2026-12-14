@@ -1,8 +1,12 @@
-import React, { createContext, useState, ReactNode, Children } from "react";
+import React, { createContext, useState, ReactNode, Children, useEffect } from "react";
 
-import { login as loginAPI, LoginResponse } from "@/services/authService";
+import {
+  login as loginAPI,
+  LoginResponse,
+  checkAuth as checkAuthAPI,
+} from "@/services/authService";
 
-import { saveToken, removeToken } from "@/services/tokenService";
+import { saveToken, removeToken, getToken } from "@/services/tokenService";
 
 interface User {
   userId: string;
@@ -14,7 +18,8 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
-  logout: ()=>Promise<void>;
+  logout: () => Promise<void>;
+  isLoading :boolean
 }
 
 interface AuthProviderProps {
@@ -30,6 +35,8 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
+  const [isLoading, setIsLoading] = useState(false);
+
   const login = async (email: string, password: string) => {
     const data: LoginResponse = await loginAPI(email, password);
 
@@ -43,13 +50,45 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     setIsAuthenticated(true);
   };
-  const logout = async () => {
 
+  const logout = async () => {
     await removeToken();
 
     setUser(null);
     setIsAuthenticated(false);
   };
+
+  const checkAuth = async () => {
+    try{
+      const token = await getToken();
+
+    if (token) {
+      console.log(token);
+      const data = await checkAuthAPI();
+      setUser({
+        userId: data.userId,
+        fullname: data.fullname,
+        email: data.email,
+      });
+      setIsAuthenticated(true)
+    }
+    }
+    catch(err){
+      await removeToken();
+      setIsAuthenticated(false);
+      setUser(null)
+    }
+    finally{
+      setIsLoading(false);
+    }
+    
+  }
+
+  useEffect(()=>{
+    checkAuth()
+    console.log("check")
+  },[])
+
   return (
     <AuthContext.Provider
       value={{
@@ -57,6 +96,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         isAuthenticated,
         logout,
         login,
+        isLoading
       }}
     >
       {children}

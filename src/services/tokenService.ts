@@ -5,7 +5,8 @@ export const saveToken = async (token: string) => {
 };
 
 export const getToken = async () => {
-  await SecureStore.getItemAsync("accessToken");
+  const token = await SecureStore.getItemAsync("accessToken");
+  return token;
 };
 
 export const removeToken = async () => {
