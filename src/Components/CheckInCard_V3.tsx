@@ -1,15 +1,70 @@
-import { View, Text, TouchableOpacity } from "react-native";
-import React, { useState,useContext } from "react";
+import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
+import React, { useState, useContext, useEffect } from "react";
 import { LinearGradient } from "expo-linear-gradient";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { AuthContext } from "@/context/AuthContext";
-
+import axios from "axios";
+import {
+  checkAgentIn,
+  checkAgentOut,
+  checkAgentShift,
+  CheckInInfo,
+} from "@/services/agentCheckIn";
+import { getCurrentLocation } from "@/app/utils/locations";
+import { date } from "yup";
 
 const CheckInCard3 = () => {
-  const [isCheckedIn, setCheckIn] = useState<boolean>(false);
-  const checkCheckedIn = () => {
-    setCheckIn((prev) => !prev);
+  type shiftStatus = "NOT_CHECKED_IN" | "CHECKED_IN" | "CHECKED_OUT";
+  const [shiftStatus, setShiftStatus] = useState<string>("NOT_CHECKED_IN");
+  const [shiftInfo, setShiftInfo] = useState<CheckInInfo | null>();
+  const [isLoading, setLoading] = useState<boolean>(true);
+
+  const checkAgentDailyShift = async () => {
+    try {
+      const data = await checkAgentShift();
+
+      console.log(data);
+      if (data == null) {
+        setShiftStatus("NOT_CHECKED_IN");
+        setShiftInfo(null);
+      } else {
+        setShiftInfo(data);
+
+        if (data.checkOutAt == null) {
+          setShiftStatus("CHECKED_IN");
+        } else {
+          setShiftStatus("CHECKED_OUT");
+        }
+      }
+      console.log(shiftStatus);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const getTime = (timestamp:string)=>{
+    return new Date(timestamp).toLocaleTimeString("en-GB", {
+      timeZone: "Asia/Colombo",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    
+
+  }
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      checkAgentDailyShift();
+    }, 30000); // 30 seconds
+  
+    return () => clearInterval(interval);
+    
+  }, []);
+
   const today = new Date();
 
   const formattedDate = today.toLocaleDateString("en-GB", {
@@ -24,8 +79,6 @@ const CheckInCard3 = () => {
       style={{ borderRadius: 24, marginHorizontal: 4 }}
       colors={["#2A44D4", "#2A44D4"]}
     >
-      
-      
       <View className="p-4">
         <View className="my-2 flex-row items-center">
           <MaterialIcons name="calendar-today" size={18} color="white" />
@@ -40,7 +93,9 @@ const CheckInCard3 = () => {
               Check-In Time
             </Text>
             <Text className="font-Poppins-Medium text-white text-xl">
-              09:40
+              {shiftInfo?.checkInAt == null
+                ? "Not yet"
+                : getTime(shiftInfo.checkInAt)}
             </Text>
           </View>
           <View className="flex gap-2">
@@ -48,27 +103,85 @@ const CheckInCard3 = () => {
               Check-Out Time
             </Text>
             <Text className="font-Poppins-Medium text-white text-xl">
-              Not yet
+              {shiftInfo?.checkOutAt == null
+                ? "Not yet"
+                : getTime(shiftInfo.checkOutAt)}
             </Text>
           </View>
         </View>
         <TouchableOpacity
+          disabled={shiftStatus == "CHECKED_OUT"}
           className="bg-[white] my-4 p-4 rounded-[24px]"
-          onPress={async()=>{
-            try{
-              checkCheckedIn();
-              await authContext?.logout()
-            }
-            catch(err){
-              console.log(err);
+          onPress={async () => {
+            try {
+              setLoading(true);
+              if (shiftStatus == "NOT_CHECKED_IN") {
+                const response = await checkAgentIn();
+                setShiftInfo(response);
+                console.log(response);
+                setShiftStatus("CHECKED_IN");
+              } else if (shiftStatus == "CHECKED_IN") {
+                
+                const response = await checkAgentOut();
+                setShiftInfo(response);
+                console.log(response);
+                setShiftStatus("CHECKED_OUT");
+              }
+            } catch (error) {
+              if (axios.isAxiosError(error)) {
+                if (!error.response) {
+                  alert(
+                    "Cannot connect to the server. Please check your internet connection or try again later."
+                  );
+                } else {
+                  alert(
+                    error.response.data?.message || "Invalid email or password."
+                  );
+                }
+              } else {
+                alert("Something went wrong.");
+              }
+            } finally {
+              setLoading(false);
             }
           }}
         >
-          <Text
+          <>
+            {shiftStatus == "CHECKED_IN" && (
+              <View className="flex-row items-center justify-center gap-3">
+                {isLoading && <ActivityIndicator color="#FF383C" />}
+                <Text
+                  className={`text-[#FF383C] text-center text-xl font-Poppins-Medium`}
+                >
+                  Check-Out
+                </Text>
+              </View>
+            )}
+
+            {shiftStatus == "NOT_CHECKED_IN" && (
+              <View className="flex-row items-center justify-center gap-3">
+                {isLoading && <ActivityIndicator color="#34C759" />}
+                <Text
+                  className={`text-[#34C759] text-center text-xl font-Poppins-Medium`}
+                >
+                  Check-In
+                </Text>
+              </View>
+            )}
+
+            {shiftStatus == "CHECKED_OUT" && (
+              <Text
+                className={`text-[black] text-center text-xl font-Poppins-Medium`}
+              >
+                Check-In
+              </Text>
+            )}
+          </>
+          {/* <Text
             className={`${isCheckedIn ? "text-[#34C759]" : "text-[#FF383C]"} text-center text-xl font-Poppins-Medium`}
           >
             {isCheckedIn ? "Check-In" : "Check-Out"}
-          </Text>
+          </Text> */}
         </TouchableOpacity>
       </View>
     </LinearGradient>
