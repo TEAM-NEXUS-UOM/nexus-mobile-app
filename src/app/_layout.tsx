@@ -5,7 +5,7 @@ import { useFonts } from "expo-font";
 import "../../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider, AuthContext } from "@/context/AuthContext";
-import { useContext } from "react";
+import { useContext,useEffect } from "react";
 
 
 
@@ -19,6 +19,19 @@ function RootNavigator() {
       </View>
     );
   }
+
+  useEffect(() => {
+    console.log("Device time:", new Date().toString());
+    console.log("UTC time:", new Date().toISOString());
+  
+    console.log(
+      "Sri Lanka time:",
+      new Date().toLocaleString("en-GB", {
+        timeZone: "Asia/Colombo",
+        hour12: false,
+      })
+    );
+  }, []);
 
   return (
     <Stack screenOptions={{ headerShown: false }}>

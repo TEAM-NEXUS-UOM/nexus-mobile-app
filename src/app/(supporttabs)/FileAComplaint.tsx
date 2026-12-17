@@ -20,7 +20,7 @@ import { Formik } from "formik";
 import * as Yup from "yup";
 
 import DropdownComponent from "@/Components/Dropdownlist";
-import ImagePickerExample from "@/Components/ImagePicker";
+import ImagePickerExample from "@/app/utils/ImagePicker";
 
 // Validation schema
 const validationSchema = Yup.object({
