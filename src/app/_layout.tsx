@@ -20,18 +20,7 @@ function RootNavigator() {
     );
   }
 
-  useEffect(() => {
-    console.log("Device time:", new Date().toString());
-    console.log("UTC time:", new Date().toISOString());
-  
-    console.log(
-      "Sri Lanka time:",
-      new Date().toLocaleString("en-GB", {
-        timeZone: "Asia/Colombo",
-        hour12: false,
-      })
-    );
-  }, []);
+
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
