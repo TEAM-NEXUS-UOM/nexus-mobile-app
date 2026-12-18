@@ -5,10 +5,11 @@ import { useRouter } from 'expo-router';
 
 interface prop{
   type:number
+  Id:string
 }
 
 
-const AssignedTaskCard = ({type}:prop) => {
+const AssignedTaskCard = ({type,Id}:prop) => {
   const router = useRouter()
   return (
     <TouchableOpacity  onPress={() => {
@@ -26,13 +27,13 @@ const AssignedTaskCard = ({type}:prop) => {
     }}>
     <View className='bg-[white] rounded-[24px] p-5 m-2 items-left justify-between border-2 border-[#E3E6EB]'>
     
-    {type?<><Text className='font-Poppins-Medium text-xl'>Delivery : D099134</Text>
+    {type?<><Text className='font-Poppins-Medium text-xl'>Delivery : {Id}</Text>
     <View className='flex-row justify-between mt-2'>
     <Text className='font-Poppins-Light text-md'>Area : Katubedda</Text>
     <Text className='font-Poppins-Light text-md'>Total Locations : 35</Text>
     </View>
       
-</>:<><Text className='font-Poppins-Medium text-xl'>Pickup : P099134</Text>
+</>:<><Text className='font-Poppins-Medium text-xl'>Pickup : {Id}</Text>
 <View className='flex-row justify-between mt-2'>
       <Text className='font-Poppins-Light text-md'>Location : Kottawa CBL</Text>
       <Text className='font-Poppins-Light text-md'>Pickup time : 10:30am</Text>

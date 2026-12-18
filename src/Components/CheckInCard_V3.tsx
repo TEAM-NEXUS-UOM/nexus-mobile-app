@@ -14,8 +14,9 @@ import { getCurrentLocation } from "@/app/utils/locations";
 import { date } from "yup";
 
 const CheckInCard3 = () => {
-  type shiftStatus = "NOT_CHECKED_IN" | "CHECKED_IN" | "CHECKED_OUT";
-  const [shiftStatus, setShiftStatus] = useState<string>("NOT_CHECKED_IN");
+  type shiftStatus =
+    "NOT_CHECKED_IN" | "CHECKED_IN" | "CHECKED_OUT" | "CHECKING";
+  const [shiftStatus, setShiftStatus] = useState<string>("CHECKING");
   const [shiftInfo, setShiftInfo] = useState<CheckInInfo | null>();
   const [isLoading, setLoading] = useState<boolean>(true);
 
@@ -23,7 +24,6 @@ const CheckInCard3 = () => {
     try {
       const data = await checkAgentShift();
 
-      console.log(data);
       if (data == null) {
         setShiftStatus("NOT_CHECKED_IN");
         setShiftInfo(null);
@@ -44,7 +44,7 @@ const CheckInCard3 = () => {
     }
   };
 
-  const getTime = (timestamp:string)=>{
+  const getTime = (timestamp: string) => {
     return new Date(timestamp).toLocaleTimeString("en-GB", {
       timeZone: "Asia/Colombo",
       hour: "2-digit",
@@ -52,17 +52,15 @@ const CheckInCard3 = () => {
       second: "2-digit",
       hour12: false,
     });
-    
-
-  }
+  };
 
   useEffect(() => {
     const interval = setInterval(() => {
       checkAgentDailyShift();
+      
     }, 30000); // 30 seconds
-  
+
     return () => clearInterval(interval);
-    
   }, []);
 
   const today = new Date();
@@ -118,13 +116,12 @@ const CheckInCard3 = () => {
               if (shiftStatus == "NOT_CHECKED_IN") {
                 const response = await checkAgentIn();
                 setShiftInfo(response);
-                console.log(response);
+                
                 setShiftStatus("CHECKED_IN");
               } else if (shiftStatus == "CHECKED_IN") {
-                
                 const response = await checkAgentOut();
                 setShiftInfo(response);
-                console.log(response);
+                
                 setShiftStatus("CHECKED_OUT");
               }
             } catch (error) {
@@ -169,11 +166,18 @@ const CheckInCard3 = () => {
               </View>
             )}
 
+            {shiftStatus == "CHECKING" && (
+              <View className="flex-row items-center justify-center gap-3">
+                {isLoading && <ActivityIndicator color="#2A44D4" />}
+                
+              </View>
+            )}
+
             {shiftStatus == "CHECKED_OUT" && (
               <Text
                 className={`text-[black] text-center text-xl font-Poppins-Medium`}
               >
-                Check-In
+                Shift Ended
               </Text>
             )}
           </>

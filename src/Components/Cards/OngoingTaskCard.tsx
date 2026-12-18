@@ -6,9 +6,10 @@ import { useRouter } from 'expo-router';
 
 interface prop{
   type:number
+  Id:string
 }
 
-const OngoingTaskCard = ({type}:prop) => {
+const OngoingTaskCard = ({type,Id}:prop) => {
   const router = useRouter();
   
   return (
@@ -17,7 +18,8 @@ const OngoingTaskCard = ({type}:prop) => {
   <View className="p-2 mr-2">
     <Text className="font-Poppins-Medium text-xl w-[200px]"
     numberOfLines={1}>
-      {type ? "Delivery : D099134" : "Pickup : P099134"}
+      {type ? "Delivery : " : "Pickup : "}
+      {Id}
     </Text>
 
     <ReportIssue />
