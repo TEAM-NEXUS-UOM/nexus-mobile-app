@@ -1,4 +1,6 @@
 import { View, Text } from 'react-native'
+import { Images } from "@/assets/assets";// Adjust the path based on your project structure
+import LottieView from 'lottie-react-native'
 import React from 'react'
 import AssignedTaskCard from './Cards/AssignedTaskCard'
 import { TripResponse } from '@/services/tripService'
@@ -16,6 +18,22 @@ const AssignedTasks = ({tripList}:prop) => {
     <AssignedTaskCard type={1} Id={trip.tripId} key={trip.tripId}/>
     )}
     
+
+     {tripList.length === 0 && (
+      <View className="items-center justify-center w-full h-48">
+        <LottieView
+          source={Images.emptyBox}
+          autoPlay
+          loop
+          resizeMode="contain"
+          style={{
+            width: 100,
+            height: 100,
+          }}
+        />
+        <Text className="font-Poppins-Light text-md">No Ongoing tasks!</Text>
+      </View>
+    )}
 
     
 

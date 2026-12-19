@@ -23,22 +23,36 @@ const CheckInCard3 = () => {
   const checkAgentDailyShift = async () => {
     try {
       const data = await checkAgentShift();
-
-      if (data == null) {
-        setShiftStatus("NOT_CHECKED_IN");
-        setShiftInfo(null);
+  
+      setShiftInfo(data);
+  
+      if (data.checkOutAt == null) {
+        setShiftStatus("CHECKED_IN");
       } else {
-        setShiftInfo(data);
-
-        if (data.checkOutAt == null) {
-          setShiftStatus("CHECKED_IN");
-        } else {
-          setShiftStatus("CHECKED_OUT");
-        }
+        setShiftStatus("CHECKED_OUT");
       }
-      console.log(shiftStatus);
+  
     } catch (err) {
-      console.log(err);
+      if (axios.isAxiosError(err)) {
+  
+        if (err.response?.status === 404) {
+          
+          setShiftStatus("NOT_CHECKED_IN");
+          setShiftInfo(null);
+  
+        } else if (!err.response) {
+          alert(
+            "Cannot connect to the server. Please check your internet connection or try again later."
+          );
+  
+        } else {
+          alert(err.response.data?.message || "Something went wrong.");
+        }
+  
+      } else {
+        alert("Something went wrong.");
+      }
+  
     } finally {
       setLoading(false);
     }
@@ -81,7 +95,7 @@ const CheckInCard3 = () => {
         <View className="my-2 flex-row items-center">
           <MaterialIcons name="calendar-today" size={18} color="white" />
           <Text className="font-Poppins-Medium text-white pl-2 text-lg">
-            {formattedDate}
+            {formattedDate} 
           </Text>
         </View>
 
@@ -109,7 +123,7 @@ const CheckInCard3 = () => {
         </View>
         <TouchableOpacity
           disabled={shiftStatus == "CHECKED_OUT"}
-          className="bg-[white] my-4 p-4 rounded-[24px]"
+          className="bg-[white] my-4 p-4 rounded-[20px]"
           onPress={async () => {
             try {
               setLoading(true);
@@ -148,7 +162,7 @@ const CheckInCard3 = () => {
               <View className="flex-row items-center justify-center gap-3">
                 {isLoading && <ActivityIndicator color="#FF383C" />}
                 <Text
-                  className={`text-[#FF383C] text-center text-xl font-Poppins-Medium`}
+                  className={`text-[#FF383C] text-center text-lg font-Poppins-Medium`}
                 >
                   Check-Out
                 </Text>
@@ -159,7 +173,7 @@ const CheckInCard3 = () => {
               <View className="flex-row items-center justify-center gap-3">
                 {isLoading && <ActivityIndicator color="#34C759" />}
                 <Text
-                  className={`text-[#34C759] text-center text-xl font-Poppins-Medium`}
+                  className={`text-[#34C759] text-center text-xl font-Poppins-Light`}
                 >
                   Check-In
                 </Text>
