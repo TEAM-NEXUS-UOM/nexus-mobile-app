@@ -3,14 +3,20 @@ import React from 'react'
 import ReportIssue from '../Buttons/ReportIssue'
 import * as Progress from 'react-native-progress';
 import { useRouter } from 'expo-router';
+import { TripResponse } from '@/services/tripService';
 
 interface prop{
   type:number
-  Id:string
+  trip:TripResponse
 }
 
-const OngoingTaskCard = ({type,Id}:prop) => {
+const OngoingTaskCard = ({type,trip}:prop) => {
   const router = useRouter();
+
+  const tripCompletePrecen = trip?.stops?.length
+  ? trip.stops.filter((stop) => stop.status === "COMPLETED").length /
+    trip.stops.length
+  : 0;
   
   return (
     <View className="bg-[white] rounded-[20px] p-3 mx-2 my-2 flex-row items-center justify-between border-2 border-[#E3E6EB]">
@@ -19,7 +25,7 @@ const OngoingTaskCard = ({type,Id}:prop) => {
     <Text className="font-Poppins-Medium text-xl w-[200px]"
     numberOfLines={1}>
       {type ? "Delivery : " : "Pickup : "}
-      {Id}
+      {trip.tripId.substring(0,8)}
     </Text>
 
     <ReportIssue />
@@ -28,28 +34,29 @@ const OngoingTaskCard = ({type,Id}:prop) => {
     
   <Pressable
   onPress={() => {
+    
     if (type) {
       router.push({
         pathname: "/ActiveDeliveryDetails",
-        params: { type, isActive: 1 },
+        params: { type, isActive:1, trip: trip.tripId },
       });
     } else {
       router.push({
         pathname: "/ActivePickupDetails" as any,
-        params: { type, isActive: 1 },
+        params: { type, isActive: 1, trip: trip.tripId },
       });
     }
   }}
 >
     <Progress.Circle
       size={70}
-      progress={0.9}
+      progress={tripCompletePrecen}
       thickness={4}
       color="#2A44D4"
       unfilledColor="#D1D5DB"
       borderWidth={0}
       showsText
-      formatText={() => "90%"}
+      formatText={() => `${Math.round(tripCompletePrecen*100)}%`}
       textStyle={{
         fontFamily: "Poppins-Medium",
         fontSize: 16,

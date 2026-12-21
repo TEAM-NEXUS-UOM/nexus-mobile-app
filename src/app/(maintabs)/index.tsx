@@ -1,10 +1,10 @@
 import { View, ActivityIndicator,Text } from "react-native";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState ,useCallback} from "react";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
@@ -47,35 +47,45 @@ const settings = () => {
   };
 
 
-
-
-  const getTodayTrip = async () => {
-    try {
-      const response = await getTodayTripAPI();
-      console.log("trip", response);
-      divideTrips(response)
-      
-
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-        if (!err.response) {
-          alert(
-            "Cannot connect to the server. Please check your internet connection or try again later."
-          );
-        } else {
-          alert(err.response.data?.message || "Try again in few minutes");
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+  
+      const fetchTrips = async () => {
+        try {
+          const response = await getTodayTripAPI();
+          
+          console.log("Trip checked")
+          if (isActive) {
+            divideTrips(response);
+          }
+        } catch (err) {
+          if (!isActive) return;
+          if (axios.isAxiosError(err)) {
+            if (!err.response) {
+              alert(
+                "Cannot connect to the server. Please check your internet connection or try again later."
+              );
+            } else {
+              alert(err.response.data?.message || "Try again in few minutes");
+            }
+          } else {
+            alert("Something went wrong.");
+          }
+        } finally {
+          if (isActive) {
+            setIsLoading(false);
+          }
         }
-      } else {
-        alert("Something went wrong.");
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getTodayTrip();
-  }, []);
+      };
+  
+      fetchTrips();
+  
+      return () => {
+        isActive = false; 
+      };
+    }, [])
+  );
 
 
   return (
@@ -100,9 +110,7 @@ const settings = () => {
         backgroundStyle={{
           backgroundColor: "#F6F7F9",
         }}
-        onChange={(index) => {
-          console.log("onChange", index);
-        }}
+        
       >
         {/* Scrollable Content */}
         <BottomSheetScrollView
@@ -117,9 +125,12 @@ const settings = () => {
 
           {isLoading ? (
             <View className="mt-2">
-              <Text className='mx-2 font-Poppins-Medium text-xl my-2'>Ongoin Tasks</Text>
-              <View className="items-center justify-center">
-              <LottieView
+              <Text className='mx-2 font-Poppins-Medium text-xl my-4'>Ongoin Tasks</Text>
+              <View className="items-center justify-center my-5">
+             
+                <ActivityIndicator color={"#2A44D4"}/>
+
+                {/* <LottieView
                         source={Images.loading}
                         autoPlay
                         loop
@@ -128,29 +139,23 @@ const settings = () => {
                           width: "40%",
                           height: "40%",
                         }}
-                      />
+                      /> */}
                 
               </View>
 
-              <Text className='mx-2 font-Poppins-Medium text-xl my-2'>Tasks assigned for today</Text>
-              <View className="items-center justify-center">
-              <LottieView
-                        source={Images.loading}
-                        autoPlay
-                        loop
-                        resizeMode="contain"
-                        style={{
-                          width: "40%",
-                          height: "40%",
-                        }}
-                      />
-               </View>
+
+              <Text className='mx-2 font-Poppins-Medium text-xl my-4'>Tasks assigned for today</Text>
+              <View className="items-center justify-center my-5">
+             
+             <ActivityIndicator color={"#2A44D4"}/>
+             
+           </View>
             </View>
           ) : (
             <>
               <OngoingTask tripList={ongoinTrip} />
 
-              <AssignedTasks  tripList={ongoinTrip}/>
+              <AssignedTasks  tripList={assignedTrip}/>
             </>
           )}
         </BottomSheetScrollView>

@@ -1,48 +1,97 @@
 import api from "@/api/api";
 
 export type DeliveryTripStatus =
-  | "PLANNED"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "CANCELLED";
+  "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
-  export type TripStopStatus =
-  | "PENDING"
-  | "ARRIVED"
-  | "COMPLETED"
-  | "FAILED"
-  | "SKIPPED";
+export type TripStopStatus =
+  "PENDING" | "ARRIVED" | "COMPLETED" | "FAILED" | "SKIPPED";
 
 export interface TripResponse {
-    tripId: string;
-    agencyId: string;
-    agentId: string;
-    driverId: string;
-    vehicleId: string;
-    scheduledBy: string;
-    tripDate: string; 
-    status: DeliveryTripStatus;
-    startedAt: string | null; 
-    endedAt: string | null;
-    stops: TripStopResponse[];
-  }
-
-  export interface TripStopResponse {
-    tripStopId: string;
-    tripId: string;
-    outletId: string;
-    stopSequence: number;
-    plannedArrivalAt: string | null;
-    actualArrivalAt: string | null;
-    completedAt: string | null;
-    status: TripStopStatus;
-    failureReason: string | null;
-  }
-export const getTodayTrip = async()=>{
-    const response = await api.get(
-        "/api/trips/today"
-    )
-
-    return response.data;
-
+  tripId: string;
+  agencyId: string;
+  agentId: string;
+  scheduledBy: string;
+  tripDate: string;
+  status: string;
+  startedAt: string;
+  endedAt: string;
+  driver: Driver;
+  vehicle: Vehicle;
+  stops: TripStopResponse[];
 }
+
+export interface Driver {
+  driverId: string;
+  fullName: string;
+  contactNumber: string;
+  licenceNumber: string;
+}
+
+export interface Vehicle {
+  vehicleId: string;
+  registrationNumber: string;
+  vehicleType: string;
+  maxLoadKg: number;
+  operationalStatus: string;
+}
+
+export interface TripStopResponse {
+  tripStopId: string;
+  tripId: string;
+  outletId: string;
+  outletCode: string;
+  outletName: string;
+  ownerName: string;
+  contactNumber: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  stopSequence: number;
+  plannedArrivalAt: string;
+  actualArrivalAt: string;
+  completedAt: string;
+  status: string;
+  failureReason: string | null;
+}
+export const getTodayTrip = async () => {
+  const response = await api.get("/api/trips/today");
+
+  return response.data;
+};
+
+export const getTripDetailsByID = async (tripID: string) => {
+  const url = `/api/trips/${tripID}`;
+  const response = await api.get(url);
+
+  return response.data;
+};
+
+export const updateTripStopStatus = async (
+  tripID: string,
+  stopID: string,
+  status: string
+) => {
+  const response = await api.patch(
+    `/api/trips/${tripID}/stops/${stopID}/status`,
+    {
+      status: status,
+    }
+  );
+
+  return response.data;
+};
+
+
+export const updateTripStatus = async (
+  tripID: string,
+  status: string
+) => {
+  const response = await api.patch(
+    `/api/trips/${tripID}/status`,
+    {
+      status: status,
+    }
+  );
+
+  return response.data;
+};

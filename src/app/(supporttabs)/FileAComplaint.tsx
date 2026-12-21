@@ -1,26 +1,26 @@
 import {
-  View,
-  Text,
-  Pressable,
+  Alert,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
+  Text,
   TextInput,
   TouchableOpacity,
-  Alert,
+  View,
 } from "react-native";
 
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import Feather from "@expo/vector-icons/Feather";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 
 import { Formik } from "formik";
 import * as Yup from "yup";
 
 import DropdownComponent from "@/Components/Dropdownlist";
-import ImagePickerExample from "@/app/utils/ImagePicker";
+import ImagePickerExample from "../../../utils/ImagePicker";
 
 // Validation schema
 const validationSchema = Yup.object({
@@ -52,9 +52,7 @@ const ActiveDeliveryDetails = () => {
             <MaterialIcons name="arrow-back" size={24} color="black" />
           </Pressable>
 
-          <Text className="text-xl font-Poppins-Medium">
-            ABC Store
-          </Text>
+          <Text className="text-xl font-Poppins-Medium">ABC Store</Text>
         </View>
 
         <Formik
@@ -93,7 +91,6 @@ const ActiveDeliveryDetails = () => {
                 keyboardShouldPersistTaps="handled"
               >
                 <View className="m-2 p-2">
-
                   {/* Complaint type */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Type of the complaint {values.typeOfComplaint}
@@ -105,16 +102,14 @@ const ActiveDeliveryDetails = () => {
                       setFieldValue("typeOfComplaint", type);
                       setFieldTouched("typeOfComplaint", true, false);
                     }}
-                    alerts={!!errors.typeOfComplaint
-                    }
+                    alerts={!!errors.typeOfComplaint}
                   />
 
-                  {touched.typeOfComplaint &&
-                    errors.typeOfComplaint && (
-                      <Text className="text-red-500 text-sm ml-2 mt-1">
-                        {errors.typeOfComplaint}
-                      </Text>
-                    )}
+                  {touched.typeOfComplaint && errors.typeOfComplaint && (
+                    <Text className="text-red-500 text-sm ml-2 mt-1">
+                      {errors.typeOfComplaint}
+                    </Text>
+                  )}
 
                   {/* Brief complaint */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
@@ -138,12 +133,11 @@ const ActiveDeliveryDetails = () => {
                     />
                   </View>
 
-                  {touched.briefComplaint &&
-                    errors.briefComplaint && (
-                      <Text className="text-red-500 text-sm ml-2 mt-1">
-                        {errors.briefComplaint}
-                      </Text>
-                    )}
+                  {touched.briefComplaint && errors.briefComplaint && (
+                    <Text className="text-red-500 text-sm ml-2 mt-1">
+                      {errors.briefComplaint}
+                    </Text>
+                  )}
 
                   {/* Additional comments */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
@@ -177,7 +171,6 @@ const ActiveDeliveryDetails = () => {
                   </Text>
 
                   <ImagePickerExample />
-
                 </View>
               </ScrollView>
 

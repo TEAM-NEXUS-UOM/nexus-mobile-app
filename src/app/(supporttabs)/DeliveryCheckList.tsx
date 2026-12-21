@@ -2,8 +2,9 @@ import EvilIcons from "@expo/vector-icons/EvilIcons";
 import Feather from "@expo/vector-icons/Feather";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
@@ -14,9 +15,20 @@ import * as Progress from "react-native-progress";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import DeliveryChecklistComponent from "@/Components/DeliveryChecklistComponent";
+import { TripStopResponse } from "@/services/tripService";
+import makeACall from "../../../utils/phoneCallComponent";
+import axios from "axios";
+
+import { updateTripStopStatus } from "@/services/tripService";
+import { useState } from "react";
 
 const DeliveryCheckList = () => {
   const router = useRouter();
+  const {tripstop,tripCompletePrecen} = useLocalSearchParams()
+  const [isLoading,setIsLoading] = useState<boolean>()
+
+  const tripStopDetails:TripStopResponse = JSON.parse(tripstop as string)
+
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
       <View className="flex-row items-center justify-center relative mb-2">
@@ -27,7 +39,7 @@ const DeliveryCheckList = () => {
           <MaterialIcons name="arrow-back" size={24} color="black" />
         </Pressable>
 
-        <Text className="text-xl font-Poppins-Medium">ABC Stores</Text>
+        <Text className="text-xl font-Poppins-Medium">{tripStopDetails.outletName}</Text>
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -49,20 +61,20 @@ const DeliveryCheckList = () => {
               </Text>
 
               <Text className="font-Poppins-SemiBold text-3xl text-white">
-                D099134
+                {tripStopDetails.tripId.substring(0,8)}
               </Text>
             </View>
 
             <View>
               <Progress.Circle
                 size={70}
-                progress={0.9}
+                progress={Number(tripCompletePrecen)}
                 thickness={4}
                 color="#ffffff"
                 unfilledColor="#D1D5DB"
                 borderWidth={0}
                 showsText
-                formatText={() => "90%"}
+                formatText={() => `${Math.round((Number(tripCompletePrecen) ?? 0) * 100)}%`}
                 textStyle={{
                   fontFamily: "Poppins-Medium",
                   fontSize: 16,
@@ -78,15 +90,22 @@ const DeliveryCheckList = () => {
         <View className="bg-white p-4 m-1 rounded-[24px] border border-[#E3E6EB]">
           <View className="flex-row items-center justify-between ">
             <View className="flex-1">
-              <Text className="font-Poppins-Medium text-2xl">ABC Stores</Text>
+              <Text className="font-Poppins-Medium text-2xl">{tripStopDetails.outletName}</Text>
               <View className="flex-row items-center mt-2">
                 <EvilIcons name="location" size={20} color="black" />
                 <Text className="font-Poppins-Light text-base flex-1">
-                  24/14, Saman Mawatha, Kadawatha
+                  {tripStopDetails.address}
                 </Text>
               </View>
             </View>
-            <Pressable>
+            <Pressable 
+            onPress={async()=>{
+              try {
+                await makeACall(tripStopDetails.outletName ?? "Unknown Driver", tripStopDetails.contactNumber ?? "Unknown Number")
+              } catch (error) {
+                alert("Unable to open dialer");
+              }
+            }}>
               <View className="w-14 h-14 bg-[#EAEEFC] rounded-full items-center justify-center">
                 <Feather name="phone-call" size={24} color="black" />
               </View>
@@ -130,12 +149,34 @@ const DeliveryCheckList = () => {
         <DeliveryChecklistComponent />
 
         <TouchableOpacity
-          onPress={() => {
-            router.dismissAll();
+          onPress={async() => {
+            try{
+              setIsLoading(true)
+              const response = await updateTripStopStatus(tripStopDetails.tripId,tripStopDetails.tripStopId,"COMPLETED")
+              router.dismissAll();
+            }
+            catch(err){
+              if (axios.isAxiosError(err)) {
+                if (!err.response) {
+                  alert(
+                    "Cannot connect to the server. Please check your internet connection or try again later."
+                  );
+                } else {
+                  alert(err.response.data?.message || "Try again in few minutes");
+                }
+              } else {
+                alert("Something went wrong.");
+              }
+            } finally {
+                setIsLoading(false);
+              
+            }
           }}
         >
-          <View className="bg-[#15803D] rounded-[24px] p-4 m-2 items-center justify-center">
+          <View className="flex-row gap-3 bg-[#15803D] rounded-[24px] p-4 m-2 items-center justify-center">
+          {isLoading && <ActivityIndicator color={"white"}/>}
             <Text className="font-Poppins-SemiBold text-xl text-white ">
+             
               Delivery Completed
             </Text>
           </View>
