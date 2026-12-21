@@ -1,5 +1,5 @@
 import api from "@/api/api";
-import { getCurrentLocation } from "@/app/utils/locations";
+import { getCurrentLocation } from "../../utils/locations";
 
 export interface CheckInInfo {
   shiftId: string;

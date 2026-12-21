@@ -15,7 +15,7 @@ const AssignedTasks = ({tripList}:prop) => {
     <Text className='m-2 font-Poppins-Medium text-xl'>Tasks assigned for today</Text>
 
     {tripList.map((trip)=>
-    <AssignedTaskCard type={1} Id={trip.tripId} key={trip.tripId}/>
+    <AssignedTaskCard type={1} key={trip.tripId} trip={trip}/>
     )}
     
 

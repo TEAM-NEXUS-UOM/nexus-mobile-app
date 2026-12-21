@@ -7,13 +7,19 @@ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import Feather from '@expo/vector-icons/Feather'
 import EvilIcons from '@expo/vector-icons/EvilIcons'
+import { TripResponse, TripStopResponse } from '@/services/tripService';
+
+import makeACall from '../../../utils/phoneCallComponent';
 
 
 
 const ViewRoute = () => {
   const router = useRouter()
   const bottomSheetRef = useRef<BottomSheet>(null);
-  const { type } = useLocalSearchParams();
+  const { type,trtipStopList,tripCompletePrecen } = useLocalSearchParams();
+  const stopList: TripStopResponse[] = JSON.parse(trtipStopList as string);
+
+  
 
   const snapPoints = useMemo(() => ['15%', '50%', '90%'], []);
   const data = [1,2,3,4,5,6,7]
@@ -31,12 +37,12 @@ const ViewRoute = () => {
   {/* Starting location */}
   <Marker
     coordinate={{
-      latitude: 6.7955,
-      longitude: 79.9000,
+      latitude: stopList[0].latitude,
+      longitude:  stopList[0].longitude,
     }}
-    title="University of Moratuwa"
+    title={stopList[0].outletName}
     description="Starting location"
-    pinColor="green"
+    pinColor="red"
   />
 
   {/* Destination */}
@@ -47,22 +53,10 @@ const ViewRoute = () => {
     }}
     title="Kadawatha"
     description="Destination"
-    pinColor="red"
+    pinColor="green"
   />
 
-  {/* Sample route */}
-  <Polyline
-    coordinates={[
-      { latitude: 6.7955, longitude: 79.9000 },
-      { latitude: 6.8300, longitude: 79.9050 },
-      { latitude: 6.8700, longitude: 79.9150 },
-      { latitude: 6.9100, longitude: 79.9250 },
-      { latitude: 6.9500, longitude: 79.9400 },
-      { latitude: 7.0010, longitude: 79.9540 },
-    ]}
-    strokeColor="#2A44D4"
-    strokeWidth={5}
-  />
+  
 </MapView>
 
       <SafeAreaView
@@ -103,11 +97,18 @@ const ViewRoute = () => {
       Navigating to
     </Text>
     <Text className="font-Poppins-Medium text-4xl mt-2">
-      ABC Stores
+      {stopList[0].outletName}
     </Text>
   </View>
 
-  <Pressable>
+  <Pressable onPress={async()=>{
+    try {
+      await makeACall(stopList[0].outletName ?? "Unknown Driver", stopList[0].contactNumber ?? "Unknown Number")
+    } catch (error) {
+      alert("Unable to open dialer");
+    }
+    
+  }}>
     <View className="w-14 h-14 bg-[#EAEEFC] rounded-full items-center justify-center">
       <Feather name="phone-call" size={24} color="black" />
     </View>
@@ -118,23 +119,29 @@ onPress={()=>{
   if(type==="pickup")
   router.navigate("/(supporttabs)/PickupChecklist")
 else if (type==="delivery")
-  router.navigate("/(supporttabs)/DeliveryCheckList")
+  router.push({
+    pathname: "/(supporttabs)/DeliveryCheckList",
+    params: {
+      tripstop: JSON.stringify(stopList[0]),
+      tripCompletePrecen: tripCompletePrecen,
+    },
+  });
 }}>
     <View className="bg-[#2A44D4] rounded-[24px] p-4 m-2 items-center justify-center">
-    <Text className='font-Poppins-SemiBold text-xl text-white '>I've arrived at ABC Stores</Text>
+    <Text className='font-Poppins-SemiBold text-xl text-white '>I've arrived at {stopList[0].outletName}</Text>
     </View>
   </TouchableOpacity>
           
           <Text className='font-Poppins-Light text-md mt-3 text-base'>Next locations</Text>
-          {data.map((item,index) => (
+          {stopList.slice(1).map((item,index) => (
 
         <View key={index} className='p-4 m-2 rounded-[24px] bg-[#F6F7F9] border-2 border-[#E3E6EB]'>
-          <Text className='font-Poppins-Regular text-xl '>XYZ mart</Text>
+          <Text className='font-Poppins-Regular text-xl '>{item.outletName}</Text>
           <View className="flex-row items-center mt-2">
             <EvilIcons name="location" size={20} color="black" />
 
             <Text className="font-Poppins-Light text-base flex-1">
-              24/14, Saman Mawatha, Kadawatha
+              {item.address}
             </Text>
           </View>
         </View>

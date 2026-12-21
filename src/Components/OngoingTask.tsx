@@ -32,7 +32,7 @@ const OngoingTask = ({ tripList }: props) => {
 )}
       
       {tripList.map((trip) => (
-        <OngoingTaskCard type={1} Id={trip.tripId} key={trip.tripId} />
+        <OngoingTaskCard type={1} key={trip.tripId} trip={trip} />
       ))}
     </View>
   );

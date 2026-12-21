@@ -1,17 +1,16 @@
-import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
-import React, { useState, useContext, useEffect } from "react";
-import { LinearGradient } from "expo-linear-gradient";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { AuthContext } from "@/context/AuthContext";
-import axios from "axios";
 import {
   checkAgentIn,
   checkAgentOut,
   checkAgentShift,
   CheckInInfo,
 } from "@/services/agentCheckIn";
-import { getCurrentLocation } from "@/app/utils/locations";
-import { date } from "yup";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import axios from "axios";
+import { LinearGradient } from "expo-linear-gradient";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useContext, useState } from "react";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 
 const CheckInCard3 = () => {
   type shiftStatus =
@@ -19,44 +18,6 @@ const CheckInCard3 = () => {
   const [shiftStatus, setShiftStatus] = useState<string>("CHECKING");
   const [shiftInfo, setShiftInfo] = useState<CheckInInfo | null>();
   const [isLoading, setLoading] = useState<boolean>(true);
-
-  const checkAgentDailyShift = async () => {
-    try {
-      const data = await checkAgentShift();
-  
-      setShiftInfo(data);
-  
-      if (data.checkOutAt == null) {
-        setShiftStatus("CHECKED_IN");
-      } else {
-        setShiftStatus("CHECKED_OUT");
-      }
-  
-    } catch (err) {
-      if (axios.isAxiosError(err)) {
-  
-        if (err.response?.status === 404) {
-          
-          setShiftStatus("NOT_CHECKED_IN");
-          setShiftInfo(null);
-  
-        } else if (!err.response) {
-          alert(
-            "Cannot connect to the server. Please check your internet connection or try again later."
-          );
-  
-        } else {
-          alert(err.response.data?.message || "Something went wrong.");
-        }
-  
-      } else {
-        alert("Something went wrong.");
-      }
-  
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const getTime = (timestamp: string) => {
     return new Date(timestamp).toLocaleTimeString("en-GB", {
@@ -68,14 +29,58 @@ const CheckInCard3 = () => {
     });
   };
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      checkAgentDailyShift();
-      
-    }, 30000); // 30 seconds
+  // useEffect(() => {
+  //   const interval = setInterval(() => {
+  //     checkAgentDailyShift();
 
-    return () => clearInterval(interval);
-  }, []);
+  //   }, 30000); // 30 seconds
+
+  //   return () => clearInterval(interval);
+  // }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      setLoading(true);
+      const checkAgentDailyShift = async () => {
+        try {
+          const data = await checkAgentShift();
+          console.log("agent shift check!");
+          setShiftInfo(data);
+
+          if (data.checkOutAt == null) {
+            setShiftStatus("CHECKED_IN");
+          } else {
+            setShiftStatus("CHECKED_OUT");
+          }
+        } catch (err) {
+          if (!isActive) return;
+          if (axios.isAxiosError(err)) {
+            if (err.response?.status === 404) {
+              setShiftStatus("NOT_CHECKED_IN");
+              setShiftInfo(null);
+            } else if (!err.response) {
+              alert(
+                "Cannot connect to the server. Please check your internet connection or try again later."
+              );
+            } else {
+              alert(err.response.data?.message || "Something went wrong.");
+              console.log(err);
+            }
+          } else {
+            alert("Something went wrong.");
+          }
+        } finally {
+          if (isActive) setLoading(false);
+        }
+      };
+      checkAgentDailyShift();
+
+      return () => {
+        isActive = false;
+      };
+    }, [])
+  );
 
   const today = new Date();
 
@@ -95,7 +100,7 @@ const CheckInCard3 = () => {
         <View className="my-2 flex-row items-center">
           <MaterialIcons name="calendar-today" size={18} color="white" />
           <Text className="font-Poppins-Medium text-white pl-2 text-lg">
-            {formattedDate} 
+            {formattedDate}
           </Text>
         </View>
 
@@ -130,12 +135,12 @@ const CheckInCard3 = () => {
               if (shiftStatus == "NOT_CHECKED_IN") {
                 const response = await checkAgentIn();
                 setShiftInfo(response);
-                
+
                 setShiftStatus("CHECKED_IN");
               } else if (shiftStatus == "CHECKED_IN") {
                 const response = await checkAgentOut();
                 setShiftInfo(response);
-                
+
                 setShiftStatus("CHECKED_OUT");
               }
             } catch (error) {
@@ -183,7 +188,6 @@ const CheckInCard3 = () => {
             {shiftStatus == "CHECKING" && (
               <View className="flex-row items-center justify-center gap-3">
                 {isLoading && <ActivityIndicator color="#2A44D4" />}
-                
               </View>
             )}
 

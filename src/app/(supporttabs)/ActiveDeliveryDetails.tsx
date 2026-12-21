@@ -4,24 +4,135 @@ import {
   Pressable,
   TouchableOpacity,
   FlatList,
+  Linking,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Progress from "react-native-progress";
 import ShopDetailsCard from "@/Components/Cards/ShopDetailsCard";
 import ReportIssue from "@/Components/Buttons/ReportIssue";
 import { LinearGradient } from "expo-linear-gradient";
 import ReportIssue_v2 from "@/Components/Buttons/ReportIssue_v2";
+import { TripResponse, TripStopResponse } from "@/services/tripService";
+import { getTripDetailsByID } from "@/services/tripService";
+import axios from "axios";
+
+import { updateTripStatus as updateTripStatusAPI } from "@/services/tripService";
 
 const ActiveDeliveryDetails = () => {
   const router = useRouter();
 
-  const { isActive } = useLocalSearchParams<{
+  const { type, isActive, trip } = useLocalSearchParams<{
     type: string;
     isActive: string;
+    trip: string;
   }>();
+
+  const [tripData, setTripData] = useState<TripResponse>();
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  const tripCompletePrecen = tripData?.stops?.length
+    ? tripData.stops.filter((stop) => stop.status === "COMPLETED").length /
+      tripData.stops.length
+    : 0;
+
+  const arrived =
+    tripData?.stops?.find((stop) => stop.status === "ARRIVED") ?? null;
+
+  const nextStopsList: TripStopResponse[] =
+    tripData?.stops?.filter(
+      (stop) => stop.status === "PENDING" || stop.status === "ARRIVED"
+    ) ?? [];
+
+    useEffect(() => {
+      
+      if (!tripData) return;
+    
+      
+      if (nextStopsList.length > 0) return;
+    
+      const updateTripStatus = async () => {
+        try {
+          const response = await updateTripStatusAPI(
+            tripData.tripId,
+            "COMPLETED"
+          );
+    
+          console.log("Trip completed successfully", response);
+    
+        } catch (err) {
+          if (axios.isAxiosError(err)) {
+            if (!err.response) {
+              Alert.alert(
+                "Connection Error",
+                "Cannot connect to the server."
+              );
+            } else {
+              Alert.alert(
+                "Error",
+                err.response.data?.message || "Try again in a few minutes."
+              );
+            }
+          } else {
+            Alert.alert("Error", "Something went wrong.");
+          }
+        }
+      };
+    
+      updateTripStatus();
+    }, [tripData?.tripId, nextStopsList.length]);
+
+  useFocusEffect(
+    useCallback(() => {
+      let isFocused = true;
+
+      const fetchTripData = async () => {
+        setIsLoading(true);
+
+        try {
+          
+          const response = await getTripDetailsByID(trip);
+
+          if (isFocused) {
+            setTripData(response);
+          }
+        } catch (err) {
+          if (!isFocused) return;
+
+          if (axios.isAxiosError(err)) {
+            if (!err.response) {
+              alert(
+                "Cannot connect to the server. Please check your internet connection or try again later."
+              );
+            } else {
+              
+              alert(err.response.data?.message || "Try again in few minutes");
+            }
+          } else {
+            alert("Something went wrong.");
+          }
+
+          router.back();
+        } finally {
+          if (isFocused) {
+            setIsLoading(false);
+          }
+        }
+      };
+
+      if (trip) {
+        fetchTripData();
+      }
+
+      return () => {
+        isFocused = false;
+      };
+    }, [trip])
+  );
 
   const list = [1, 2, 3, 4, 5];
 
@@ -44,20 +155,22 @@ const ActiveDeliveryDetails = () => {
             </Text>
 
             <Text className="font-Poppins-SemiBold text-3xl text-white">
-              D099134
+              {tripData?.tripId.substring(0, 8)}
             </Text>
           </View>
 
           <View>
             <Progress.Circle
               size={70}
-              progress={0.9}
+              progress={tripCompletePrecen}
               thickness={4}
               color="#ffffff"
               unfilledColor="#D1D5DB"
               borderWidth={0}
               showsText
-              formatText={() => "90%"}
+              formatText={() =>
+                `${Math.round((tripCompletePrecen ?? 0) * 100)}%`
+              }
               textStyle={{
                 fontFamily: "Poppins-Medium",
                 fontSize: 16,
@@ -76,7 +189,11 @@ const ActiveDeliveryDetails = () => {
             </Text>
 
             <Text className="font-Poppins-Medium text-xl text-white">
-              ABC Shop
+              <Text>
+                {isLoading
+                  ? "---"
+                  : (nextStopsList[0]?.outletName ?? "All stops completed")}
+              </Text>
             </Text>
           </View>
 
@@ -86,7 +203,7 @@ const ActiveDeliveryDetails = () => {
             </Text>
 
             <Text className="font-Poppins-Medium text-xl text-white">
-              VEH1234
+              {isLoading ? "---" : tripData?.vehicle.registrationNumber}
             </Text>
           </View>
         </View>
@@ -95,22 +212,67 @@ const ActiveDeliveryDetails = () => {
         <View className="flex-row justify-around gap-3">
           <TouchableOpacity
             className="flex-1 bg-white my-2 p-3 rounded-[24px]"
-            onPress={() => console.log("Call Driver")}
+            onPress={async () => {
+              try {
+                const isSupported = await Linking.canOpenURL(
+                  `tel:${tripData?.driver.contactNumber}`
+                );
+                if (isSupported) {
+                  Alert.alert(
+                    "Make a Call",
+                    `Do you want to call Mr.${tripData?.driver.fullName}`,
+                    [
+                      {
+                        text: "Cancel",
+                        style: "cancel",
+                      },
+                      {
+                        text: "Call",
+                        onPress: async () =>
+                          await Linking.openURL(
+                            `tel:${tripData?.driver.contactNumber}`
+                          ),
+                      },
+                    ]
+                  );
+                } else {
+                  alert("Phone calls are not supported on this device");
+                }
+              } catch (error) {
+                alert("Unable to open dialer");
+              }
+            }}
           >
             <Text className="text-center font-Poppins-Medium">Call Driver</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-                                className="flex-1 bg-white my-2 p-3 rounded-[24px]"
-                                onPress={() => router.push({
-                                  pathname: '/(supporttabs)/ViewRoute',
-                                  params: {
-                                    type:"delivery",
-                                  },
-                                })}
-                              >
-                                <Text className="text-center font-Poppins-Medium">Open route</Text>
-                              </TouchableOpacity>
+            className={`flex-1 ${nextStopsList ? "bg-white" : "bg-white/50"} my-2 p-3 rounded-[24px]`}
+            onPress={() => {
+              if (arrived) {
+                router.push({
+                  pathname: "/(supporttabs)/DeliveryCheckList",
+                  params: {
+                    tripstop: JSON.stringify(arrived),
+                    tripCompletePrecen: tripCompletePrecen,
+                  },
+                });
+              } else {
+                router.push({
+                  pathname: "/(supporttabs)/ViewRoute",
+                  params: {
+                    type: "delivery",
+                    trtipStopList: JSON.stringify(nextStopsList),
+                    tripCompletePrecen: tripCompletePrecen
+                  },
+                });
+              }
+            }}
+          >
+            <Text className="text-center font-Poppins-Medium">
+              {arrived ? "View Final Stop" : "Open route"}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         {/* Start Task / Report Issue */}
@@ -132,6 +294,12 @@ const ActiveDeliveryDetails = () => {
       <Text className="font-Poppins-Light text-xl my-2">
         Shop list and detail
       </Text>
+
+      {isLoading && (
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator color={"#2A44D4"} />
+        </View>
+      )}
     </>
   );
 
@@ -149,13 +317,19 @@ const ActiveDeliveryDetails = () => {
       </View>
 
       {/* Shop List */}
-      <FlatList
-        ListHeaderComponent={topComponent}
-        showsVerticalScrollIndicator={false}
-        data={list}
-        keyExtractor={(item) => item.toString()}
-        renderItem={() => <ShopDetailsCard />}
-      />
+      {isLoading ? (
+        <>{topComponent}</>
+      ) : (
+        <>
+          <FlatList
+            ListHeaderComponent={topComponent}
+            showsVerticalScrollIndicator={false}
+            data={tripData?.stops}
+            keyExtractor={(item) => item.outletId}
+            renderItem={({ item }) => <ShopDetailsCard stop={item} />}
+          />
+        </>
+      )}
     </SafeAreaView>
   );
 };
