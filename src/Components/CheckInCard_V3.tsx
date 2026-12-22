@@ -178,7 +178,7 @@ const CheckInCard3 = () => {
               <View className="flex-row items-center justify-center gap-3">
                 {isLoading && <ActivityIndicator color="#34C759" />}
                 <Text
-                  className={`text-[#34C759] text-center text-xl font-Poppins-Light`}
+                  className={`text-[#34C759] text-center text-xl font-Poppins-Medium`}
                 >
                   Check-In
                 </Text>

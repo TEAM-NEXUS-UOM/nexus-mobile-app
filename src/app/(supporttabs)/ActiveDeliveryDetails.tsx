@@ -26,9 +26,9 @@ import { updateTripStatus as updateTripStatusAPI } from "@/services/tripService"
 const ActiveDeliveryDetails = () => {
   const router = useRouter();
 
-  const { type, isActive, trip } = useLocalSearchParams<{
+  const { type, isOngoing, trip } = useLocalSearchParams<{
     type: string;
-    isActive: string;
+    isOngoing: string;
     trip: string;
   }>();
 
@@ -48,43 +48,37 @@ const ActiveDeliveryDetails = () => {
       (stop) => stop.status === "PENDING" || stop.status === "ARRIVED"
     ) ?? [];
 
-    useEffect(() => {
-      
-      if (!tripData) return;
-    
-      
-      if (nextStopsList.length > 0) return;
-    
-      const updateTripStatus = async () => {
-        try {
-          const response = await updateTripStatusAPI(
-            tripData.tripId,
-            "COMPLETED"
-          );
-    
-          console.log("Trip completed successfully", response);
-    
-        } catch (err) {
-          if (axios.isAxiosError(err)) {
-            if (!err.response) {
-              Alert.alert(
-                "Connection Error",
-                "Cannot connect to the server."
-              );
-            } else {
-              Alert.alert(
-                "Error",
-                err.response.data?.message || "Try again in a few minutes."
-              );
-            }
+  useEffect(() => {
+    if (!tripData) return;
+
+    if (nextStopsList.length > 0) return;
+
+    const updateTripStatus = async () => {
+      try {
+        const response = await updateTripStatusAPI(
+          tripData.tripId,
+          "COMPLETED"
+        );
+
+        console.log("Trip completed successfully", response);
+      } catch (err) {
+        if (axios.isAxiosError(err)) {
+          if (!err.response) {
+            Alert.alert("Connection Error", "Cannot connect to the server.");
           } else {
-            Alert.alert("Error", "Something went wrong.");
+            Alert.alert(
+              "Error",
+              err.response.data?.message || "Try again in a few minutes."
+            );
           }
+        } else {
+          Alert.alert("Error", "Something went wrong.");
         }
-      };
-    
-      updateTripStatus();
-    }, [tripData?.tripId, nextStopsList.length]);
+      }
+    };
+
+    updateTripStatus();
+  }, [tripData?.tripId, nextStopsList.length]);
 
   useFocusEffect(
     useCallback(() => {
@@ -94,7 +88,6 @@ const ActiveDeliveryDetails = () => {
         setIsLoading(true);
 
         try {
-          
           const response = await getTripDetailsByID(trip);
 
           if (isFocused) {
@@ -109,7 +102,6 @@ const ActiveDeliveryDetails = () => {
                 "Cannot connect to the server. Please check your internet connection or try again later."
               );
             } else {
-              
               alert(err.response.data?.message || "Try again in few minutes");
             }
           } else {
@@ -246,42 +238,95 @@ const ActiveDeliveryDetails = () => {
             <Text className="text-center font-Poppins-Medium">Call Driver</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            className={`flex-1 ${nextStopsList ? "bg-white" : "bg-white/50"} my-2 p-3 rounded-[24px]`}
-            onPress={() => {
-              if (arrived) {
-                router.push({
-                  pathname: "/(supporttabs)/DeliveryCheckList",
-                  params: {
-                    tripstop: JSON.stringify(arrived),
-                    tripCompletePrecen: tripCompletePrecen,
-                  },
-                });
-              } else {
-                router.push({
-                  pathname: "/(supporttabs)/ViewRoute",
-                  params: {
-                    type: "delivery",
-                    trtipStopList: JSON.stringify(nextStopsList),
-                    tripCompletePrecen: tripCompletePrecen
-                  },
-                });
-              }
-            }}
-          >
-            <Text className="text-center font-Poppins-Medium">
-              {arrived ? "View Final Stop" : "Open route"}
-            </Text>
-          </TouchableOpacity>
+          {isOngoing == "Yes" ? (
+            <>
+              <TouchableOpacity
+                className={`flex-1 ${nextStopsList ? "bg-white" : "bg-white/50"} my-2 p-3 rounded-[24px]`}
+                onPress={() => {
+                  if (arrived) {
+                    router.push({
+                      pathname: "/(supporttabs)/DeliveryCheckList",
+                      params: {
+                        tripstop: JSON.stringify(arrived),
+                        tripCompletePrecen: tripCompletePrecen,
+                      },
+                    });
+                  } else {
+                    router.push({
+                      pathname: "/(supporttabs)/ViewOngoingRoute",
+                      params: {
+                        type: "delivery",
+                        trtipStopList: JSON.stringify(nextStopsList),
+                        tripCompletePrecen: tripCompletePrecen,
+                      },
+                    });
+                  }
+                }}
+              >
+                <Text className="text-center font-Poppins-Medium">
+                  {arrived ? "View Final Stop" : "Open route"}
+                </Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <TouchableOpacity
+                className={`flex-1 ${nextStopsList ? "bg-white" : "bg-white/50"} my-2 p-3 rounded-[24px]`}
+                onPress={() => {
+                  router.push({
+                    pathname: "/(supporttabs)/ViewLocations",
+                    params: {
+                      trtipStopList: JSON.stringify(tripData?.stops),
+                      tripCompletePrecen: tripCompletePrecen,
+                    },
+                  });
+                }}
+              >
+                <Text className="text-center font-Poppins-Medium">
+                  View Locations
+                </Text>
+              </TouchableOpacity>
+            </>
+          )}
         </View>
 
         {/* Start Task / Report Issue */}
-        {isActive === "1" ? (
+        {isOngoing === "Yes" ? (
           <ReportIssue_v2 />
         ) : (
           <TouchableOpacity
             className="bg-white my-2 p-3 rounded-[24px]"
-            onPress={() => console.log("Start Task")}
+            onPress={async () => {
+              try {
+                if (tripData?.tripId) {
+                  await updateTripStatusAPI(tripData.tripId, "IN_PROGRESS");
+                  router.replace({
+                    pathname: "/(supporttabs)/ViewOngoingRoute",
+                    params: {
+                      type: "delivery",
+                      trtipStopList: JSON.stringify(nextStopsList),
+                      tripCompletePrecen: tripCompletePrecen,
+                    },
+                  });
+                } else {
+                  alert("Please try again!");
+                }
+              } catch (err) {
+                if (axios.isAxiosError(err)) {
+                  if (!err.response) {
+                    alert(
+                      "Cannot connect to the server. Please check your internet connection or try again later."
+                    );
+                  } else {
+                    alert(
+                      err.response.data?.message || "Try again in few minutes"
+                    );
+                  }
+                } else {
+                  alert("Something went wrong.");
+                }
+              }
+            }}
           >
             <Text className="text-center font-Poppins-Medium text-[#11692F]">
               Start Task

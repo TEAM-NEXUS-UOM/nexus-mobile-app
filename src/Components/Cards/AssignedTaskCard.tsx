@@ -16,12 +16,12 @@ const AssignedTaskCard = ({ type,trip }: prop) => {
         if (type) {
           router.push({
             pathname: "/ActiveDeliveryDetails",
-            params: { type, isActive: 0, trip: trip.tripId },
+            params: { type, isOngoing: "No", trip: trip.tripId },
           });
         } else {
           router.push({
             pathname: "/ActivePickupDetails" as any,
-            params: { type, isActive: 0 ,  trip: trip.tripId },
+            params: { type, isOngoing: "No" ,  trip: trip.tripId },
           });
         }
       }}
