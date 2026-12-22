@@ -1,8 +1,12 @@
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { Text, View } from 'react-native';
+
+import { Pressable, Text, View } from 'react-native';
+import AntDesign from '@expo/vector-icons/AntDesign';
+import { useContext } from 'react';
+import { AuthContext } from '@/context/AuthContext';
 
 const Header2 = () => {
   const today = new Date();
+  const useAuth = useContext(AuthContext)
 
 const hour = today.getHours();
 
@@ -25,6 +29,9 @@ if (hour < 12) {
           Hello Eranjana
         </Text>
       </View>
+      <Pressable onPress={()=>{useAuth?.logout()}}>
+      <AntDesign name="logout" size={24} color="white" />
+      </Pressable>
      
 
     </View>

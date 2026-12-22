@@ -31,7 +31,7 @@ const AssignedTasks = ({tripList}:prop) => {
             height: 100,
           }}
         />
-        <Text className="font-Poppins-Light text-md">No Ongoing tasks!</Text>
+        <Text className="font-Poppins-Light text-md">No Assigned tasks!</Text>
       </View>
     )}
 

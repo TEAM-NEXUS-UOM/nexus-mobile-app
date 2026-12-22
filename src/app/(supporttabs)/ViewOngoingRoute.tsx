@@ -1,4 +1,4 @@
-import { View, Text, Pressable,TouchableOpacity,FlatList,Image,TextInput,StyleSheet } from 'react-native'
+import { View, Text, Pressable,TouchableOpacity,FlatList,Image,TextInput,StyleSheet, ActivityIndicator } from 'react-native'
 import React, { useState,useRef,useMemo } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter,useLocalSearchParams } from 'expo-router';
@@ -7,7 +7,8 @@ import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import Feather from '@expo/vector-icons/Feather'
 import EvilIcons from '@expo/vector-icons/EvilIcons'
-import { TripResponse, TripStopResponse } from '@/services/tripService';
+import { TripResponse, TripStopResponse, updateTripStopStatus } from '@/services/tripService';
+import axios from 'axios';
 
 import makeACall from '../../../utils/phoneCallComponent';
 
@@ -19,7 +20,7 @@ const ViewRoute = () => {
   const { type,trtipStopList,tripCompletePrecen } = useLocalSearchParams();
   const stopList: TripStopResponse[] = JSON.parse(trtipStopList as string);
 
-  
+  const [isLoading,setIsLoading] = useState<boolean>()
 
   const snapPoints = useMemo(() => ['15%', '50%', '90%'], []);
   const data = [1,2,3,4,5,6,7]
@@ -115,19 +116,43 @@ const ViewRoute = () => {
   </Pressable>
 </View>
 <TouchableOpacity 
-onPress={()=>{
+onPress={async()=>{
   if(type==="pickup")
   router.navigate("/(supporttabs)/PickupChecklist")
 else if (type==="delivery")
-  router.push({
-    pathname: "/(supporttabs)/DeliveryCheckList",
-    params: {
-      tripstop: JSON.stringify(stopList[0]),
-      tripCompletePrecen: tripCompletePrecen,
-    },
-  });
+  try{
+    setIsLoading(true)
+    const response = await updateTripStopStatus(stopList[0].tripId,stopList[0].tripStopId,"ARRIVED")
+    router.push({
+    
+      pathname: "/(supporttabs)/DeliveryCheckList",
+      params: {
+        tripstop: JSON.stringify(stopList[0]),
+        tripCompletePrecen: tripCompletePrecen,
+      },
+    });
+  }
+  catch(err){
+    if (axios.isAxiosError(err)) {
+      if (!err.response) {
+        alert(
+          "Cannot connect to the server. Please check your internet connection or try again later."
+        );
+      } else {
+        alert(err.response.data?.message || "Try again in few minutes");
+      }
+    } else {
+      alert("Something went wrong.");
+    }
+  } finally {
+      setIsLoading(false);
+    
+  }
+
+  
 }}>
-    <View className="bg-[#2A44D4] rounded-[24px] p-4 m-2 items-center justify-center">
+    <View className="flex-row gap-3 bg-[#2A44D4] rounded-[24px] p-4 m-2 items-center justify-center">
+      {isLoading&&<ActivityIndicator color={'white'}/>}
     <Text className='font-Poppins-SemiBold text-xl text-white '>I've arrived at {stopList[0].outletName}</Text>
     </View>
   </TouchableOpacity>

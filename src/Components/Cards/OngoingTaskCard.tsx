@@ -38,12 +38,12 @@ const OngoingTaskCard = ({type,trip}:prop) => {
     if (type) {
       router.push({
         pathname: "/ActiveDeliveryDetails",
-        params: { type, isActive:1, trip: trip.tripId },
+        params: { type, isOngoing: "Yes", trip: trip.tripId },
       });
     } else {
       router.push({
         pathname: "/ActivePickupDetails" as any,
-        params: { type, isActive: 1, trip: trip.tripId },
+        params: { type, isOngoing: "Yes", trip: trip.tripId },
       });
     }
   }}
