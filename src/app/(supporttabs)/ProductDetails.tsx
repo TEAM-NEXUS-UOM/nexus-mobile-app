@@ -9,13 +9,17 @@ import {
 } from "react-native";
 import React, { useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import ProductDetailsCard from "@/Components/Cards/ProductDetailsCard";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
+import { stopItem } from "@/services/tripService";
 
 const ProductDetails = () => {
   const router = useRouter();
+  const { productDetails } = useLocalSearchParams<{ productDetails: string }>();
+
+  const productDetailsList : stopItem[] = JSON.parse(productDetails as string)
   const list = [1, 2, 3, 4, 5, 6, 7, 8];
   const [number, setNumber] = useState(0);
   const changeCount = (n: number) => {
@@ -51,8 +55,8 @@ const ProductDetails = () => {
       <FlatList
         ListHeaderComponent={searchComponent}
         showsVerticalScrollIndicator={false}
-        data={list}
-        renderItem={({ index }) => <ProductDetailsCard />}
+        data={productDetailsList}
+        renderItem={({ index,item }) => <ProductDetailsCard name={item.productName} quntity={item.allocatedQty}/>}
       />
     </SafeAreaView>
   );

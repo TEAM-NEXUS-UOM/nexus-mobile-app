@@ -46,9 +46,7 @@ interface prop{
         valueField="value"
         placeholder="Select item"
         searchPlaceholder="Search..."
-        value={value}
         onChange={item => {
-          setValue(item.value);
           func(item.value);
         }}
         

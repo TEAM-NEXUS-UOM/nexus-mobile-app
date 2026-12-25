@@ -8,10 +8,13 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 
 import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
+import { StatusBar } from "expo-status-bar";
+
 import AssignedTasks from "@/Components/AssignedTasks";
 import CheckInCard3 from "@/Components/CheckInCard_V3";
 import CheckInCard4 from "@/Components/CheckInCard_V4";
 import Header2 from "@/Components/Header_V2";
+import HeaderBackground from "@/Components/HeaderBackground";
 import OngoingTask from "@/Components/OngoingTask";
 
 import { getTodayTrip as getTodayTripAPI, TripResponse } from "@/services/tripService";
@@ -89,10 +92,13 @@ const settings = () => {
 
 
   return (
-    <View className="flex-1 bg-[#2A44D4] ">
+    <View className="flex-1 bg-[#2A44D4]">
+      <StatusBar style="light" />
+      <HeaderBackground />
+
       {/* Header Section */}
       <SafeAreaView
-        className="px-4 bg-[#2A44D4]"
+        className="px-4"
         edges={["top", "left", "right"]}
         pointerEvents="box-none"
       >
@@ -109,6 +115,8 @@ const settings = () => {
         enablePanDownToClose={false}
         backgroundStyle={{
           backgroundColor: "#F6F7F9",
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
         }}
         
       >

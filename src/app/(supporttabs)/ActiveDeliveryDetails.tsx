@@ -14,10 +14,14 @@ import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Progress from "react-native-progress";
 import ShopDetailsCard from "@/Components/Cards/ShopDetailsCard";
-import ReportIssue from "@/Components/Buttons/ReportIssue";
+
 import { LinearGradient } from "expo-linear-gradient";
-import ReportIssue_v2 from "@/Components/Buttons/ReportIssue_v2";
-import { TripResponse, TripStopResponse } from "@/services/tripService";
+
+import {
+  getSkippedStops,
+  TripResponse,
+  TripStopResponse,
+} from "@/services/tripService";
 import { getTripDetailsByID } from "@/services/tripService";
 import axios from "axios";
 
@@ -43,42 +47,7 @@ const ActiveDeliveryDetails = () => {
   const arrived =
     tripData?.stops?.find((stop) => stop.status === "ARRIVED") ?? null;
 
-  const nextStopsList: TripStopResponse[] =
-    tripData?.stops?.filter(
-      (stop) => stop.status === "PENDING" || stop.status === "ARRIVED"
-    ) ?? [];
-
-  useEffect(() => {
-    if (!tripData) return;
-
-    if (nextStopsList.length > 0) return;
-
-    const updateTripStatus = async () => {
-      try {
-        const response = await updateTripStatusAPI(
-          tripData.tripId,
-          "COMPLETED"
-        );
-
-        console.log("Trip completed successfully", response);
-      } catch (err) {
-        if (axios.isAxiosError(err)) {
-          if (!err.response) {
-            Alert.alert("Connection Error", "Cannot connect to the server.");
-          } else {
-            Alert.alert(
-              "Error",
-              err.response.data?.message || "Try again in a few minutes."
-            );
-          }
-        } else {
-          Alert.alert("Error", "Something went wrong.");
-        }
-      }
-    };
-
-    updateTripStatus();
-  }, [tripData?.tripId, nextStopsList.length]);
+  const [nextStopsList, setNextStopsList] = useState<TripStopResponse[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -88,27 +57,56 @@ const ActiveDeliveryDetails = () => {
         setIsLoading(true);
 
         try {
+          // 1. Fetch latest trip details
           const response = await getTripDetailsByID(trip);
 
-          if (isFocused) {
-            setTripData(response);
+          if (!isFocused) return;
+
+          setTripData(response);
+
+          // 2. Find pending and arrived stops
+          const activeStops = response.stops.filter(
+            (stop: TripStopResponse) =>
+              stop.status === "PENDING" || stop.status === "ARRIVED"
+          );
+
+          setNextStopsList(activeStops);
+
+          // 3. If active stops exist, no need to check skipped stops
+          if (activeStops.length > 0) return;
+
+          // 4. Check skipped stops
+          const skippedStops = await getSkippedStops(response.tripId);
+
+          if (!isFocused) return;
+
+          if (skippedStops.length > 0) {
+            setNextStopsList(skippedStops);
+
+            Alert.alert(
+              "Incomplete Deliveries",
+              "Some stops are still pending. Please complete all stops before completing the trip.",
+              [{ text: "OK" }]
+            );
+          } else {
+            // 5. Complete trip
+            await updateTripStatusAPI(response.tripId, "COMPLETED");
+
+            if (!isFocused) return;
+
+            console.log("Trip completed successfully");
           }
         } catch (err) {
           if (!isFocused) return;
 
           if (axios.isAxiosError(err)) {
-            if (!err.response) {
-              alert(
-                "Cannot connect to the server. Please check your internet connection or try again later."
-              );
-            } else {
-              alert(err.response.data?.message || "Try again in few minutes");
-            }
+            Alert.alert(
+              "Error",
+              err.response?.data?.message || "Try again in a few minutes."
+            );
           } else {
-            alert("Something went wrong.");
+            Alert.alert("Error", "Something went wrong.");
           }
-
-          router.back();
         } finally {
           if (isFocused) {
             setIsLoading(false);
@@ -147,7 +145,7 @@ const ActiveDeliveryDetails = () => {
             </Text>
 
             <Text className="font-Poppins-SemiBold text-3xl text-white">
-              {tripData?.tripId.substring(0, 8)}
+              {tripData?.tripId?.substring(0, 8)}
             </Text>
           </View>
 
@@ -195,7 +193,7 @@ const ActiveDeliveryDetails = () => {
             </Text>
 
             <Text className="font-Poppins-Medium text-xl text-white">
-              {isLoading ? "---" : tripData?.vehicle.registrationNumber}
+              {isLoading ? "---" : tripData?.vehicle?.registrationNumber}
             </Text>
           </View>
         </View>
@@ -207,12 +205,12 @@ const ActiveDeliveryDetails = () => {
             onPress={async () => {
               try {
                 const isSupported = await Linking.canOpenURL(
-                  `tel:${tripData?.driver.contactNumber}`
+                  `tel:${tripData?.driver?.contactNumber}`
                 );
                 if (isSupported) {
                   Alert.alert(
                     "Make a Call",
-                    `Do you want to call Mr.${tripData?.driver.fullName}`,
+                    `Do you want to call Mr.${tripData?.driver?.fullName}`,
                     [
                       {
                         text: "Cancel",
@@ -222,7 +220,7 @@ const ActiveDeliveryDetails = () => {
                         text: "Call",
                         onPress: async () =>
                           await Linking.openURL(
-                            `tel:${tripData?.driver.contactNumber}`
+                            `tel:${tripData?.driver?.contactNumber}`
                           ),
                       },
                     ]
@@ -262,9 +260,10 @@ const ActiveDeliveryDetails = () => {
                     });
                   }
                 }}
+                disabled={nextStopsList.length == 0}
               >
                 <Text className="text-center font-Poppins-Medium">
-                  {arrived ? "View Final Stop" : "Open route"}
+                  {arrived ? "View details" : "Open route"}
                 </Text>
               </TouchableOpacity>
             </>
@@ -292,7 +291,23 @@ const ActiveDeliveryDetails = () => {
 
         {/* Start Task / Report Issue */}
         {isOngoing === "Yes" ? (
-          <ReportIssue_v2 />
+          <TouchableOpacity
+            className="flex-row items-center justify-center gap-2 bg-[white] my-2 p-3 rounded-[24px]"
+            onPress={() =>
+              router.push({
+                pathname: "/(supporttabs)/ReportIssue",
+                params: {
+                  tripCompletePrecen,
+                  tripID:tripData?.tripId
+                },
+              })
+            }
+          >
+            {/* <Feather name="alert-triangle" size={16} color="#B91C1C" /> */}
+            <Text className="text-center font-Poppins-Medium text-[#B91C1C]">
+              Report an issue
+            </Text>
+          </TouchableOpacity>
         ) : (
           <TouchableOpacity
             className="bg-white my-2 p-3 rounded-[24px]"
@@ -370,7 +385,7 @@ const ActiveDeliveryDetails = () => {
             ListHeaderComponent={topComponent}
             showsVerticalScrollIndicator={false}
             data={tripData?.stops}
-            keyExtractor={(item) => item.outletId}
+            keyExtractor={(item) => item.outletId || ""}
             renderItem={({ item }) => <ShopDetailsCard stop={item} />}
           />
         </>

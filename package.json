@@ -58,7 +58,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "gen:api": "npx --yes openapi-typescript http://localhost:8080/v3/api-docs -o src/api/schema.d.ts"
   },
   "private": true
 }

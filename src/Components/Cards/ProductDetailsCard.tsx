@@ -1,17 +1,22 @@
 import { View, Text,Pressable, } from 'react-native'
 import React,{useState} from 'react'
 
-const ProductDetailsCard = () => {
+interface props{
+    name:string;
+    quantity:number
+}
+
+const ProductDetailsCard = ({name,quantity}:props) => {
     const [number,setNumber] = useState(0)
     const changeCount= (n:number) =>{
         setNumber(prev=>prev + n)
     }
   return (
-    <View className='flex-row bg-white p-4 my-2 items-center rounded-[24px] justify-between border-2 border-[#E3E6EB]'>
-        <View className='p-2 flex-1 items-center'>
+    <View className='flex-row bg-white p-4 my-2 items-center rounded-[24px] justify-around border-2 border-[#E3E6EB]'>
+        <View className='p-2 flex-1 items-left'>
         
     <Text className='font-Poppins-Medium '>
-        Munchee Cream Cracker 100g
+        {name}
     </Text>
         </View>
         <View className='mx-2 flex-row justify-center bg-[#F2F2F7] rounded-[14px] w-20'>
