@@ -51,7 +51,9 @@ const ShopDetailsCard = ({stop}:prop) => {
 
       <TouchableOpacity
         className="bg-[#EAEEFC] my-2 p-4 rounded-[24px] w-full"
-        onPress={() => router.push('/ProductDetails')}
+        onPress={() => router.push({pathname:'/ProductDetails',
+          params:{productDetails:JSON.stringify(stop.items)}
+        })}
       >
         <Text className="text-center font-Poppins-Medium text-[#1F33AE]">
           View product details

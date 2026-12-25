@@ -10,10 +10,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Progress from "react-native-progress";
-import ReportIssue from "@/Components/Buttons/ReportIssue";
+
 import DocumentsCard from "@/Components/Cards/DocumentsCard";
 import { LinearGradient } from "expo-linear-gradient";
-import ReportIssue_v2 from "@/Components/Buttons/ReportIssue_v2";
+
 
 const ActiveDeliveryDetails = () => {
   const router = useRouter();
@@ -122,7 +122,7 @@ const ActiveDeliveryDetails = () => {
           <TouchableOpacity
                       className="flex-1 bg-white my-2 p-3 rounded-[24px]"
                       onPress={() => router.push({
-                        pathname: '/(supporttabs)/ViewRoute',
+                        pathname: '/(supporttabs)/ViewOngoingRoute',
                         params: {
                           type:"pickup",
                         },
@@ -134,7 +134,23 @@ const ActiveDeliveryDetails = () => {
 
         {/* Start Task / Report Issue */}
         {isActive === "1" ? (
-          <ReportIssue_v2 />
+          <TouchableOpacity
+                      className="flex-row items-center justify-center gap-2 bg-[white] my-2 p-3 rounded-[24px]"
+                      onPress={() =>
+                        router.push({
+                          pathname: "/(supporttabs)/ReportIssue",
+                          params: {
+                            // tripCompletePrecen,
+                            // tripID:tripData?.tripId
+                          },
+                        })
+                      }
+                    >
+                      {/* <Feather name="alert-triangle" size={16} color="#B91C1C" /> */}
+                      <Text className="text-center font-Poppins-Medium text-[#B91C1C]">
+                        Report an issue
+                      </Text>
+                    </TouchableOpacity>
         ) : (
           <TouchableOpacity
             className="bg-white my-2 p-3 rounded-[24px]"

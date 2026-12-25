@@ -94,19 +94,21 @@ const CheckInCard3 = () => {
   return (
     <LinearGradient
       style={{ borderRadius: 24, marginHorizontal: 4 }}
-      colors={["#2A44D4", "#2A44D4"]}
+      colors={["#3653E5", "#2A44D4", "#1B2E9E"]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
     >
       <View className="p-4">
         <View className="my-2 flex-row items-center">
-          <MaterialIcons name="calendar-today" size={18} color="white" />
-          <Text className="font-Poppins-Medium text-white pl-2 text-lg">
+          <MaterialIcons name="calendar-today" size={18} color="#C7D6FF" />
+          <Text className="font-Poppins-Medium text-[#F8FAFF] pl-2 text-lg">
             {formattedDate}
           </Text>
         </View>
 
         <View className=" flex-row justify-between my-2">
           <View className="flex gap-2">
-            <Text className="font-Poppins-Light text-white pr-2">
+            <Text className="font-Poppins-Light text-[#C7D6FF] pr-2">
               Check-In Time
             </Text>
             <Text className="font-Poppins-Medium text-white text-xl">
@@ -116,7 +118,7 @@ const CheckInCard3 = () => {
             </Text>
           </View>
           <View className="flex gap-2">
-            <Text className="font-Poppins-Light text-white pr-2">
+            <Text className="font-Poppins-Light text-[#C7D6FF] pr-2">
               Check-Out Time
             </Text>
             <Text className="font-Poppins-Medium text-white text-xl">
@@ -128,7 +130,7 @@ const CheckInCard3 = () => {
         </View>
         <TouchableOpacity
           disabled={shiftStatus == "CHECKED_OUT"}
-          className="bg-[white] my-4 p-4 rounded-[20px]"
+          className="bg-[#F8FAFF] my-4 p-3 rounded-[24px]"
           onPress={async () => {
             try {
               setLoading(true);
@@ -165,9 +167,9 @@ const CheckInCard3 = () => {
           <>
             {shiftStatus == "CHECKED_IN" && (
               <View className="flex-row items-center justify-center gap-3">
-                {isLoading && <ActivityIndicator color="#FF383C" />}
+                {isLoading && <ActivityIndicator color="#E11D48" />}
                 <Text
-                  className={`text-[#FF383C] text-center text-lg font-Poppins-Medium`}
+                  className={`text-[#E11D48] text-center text-lg font-Poppins-Medium`}
                 >
                   Check-Out
                 </Text>
@@ -176,9 +178,9 @@ const CheckInCard3 = () => {
 
             {shiftStatus == "NOT_CHECKED_IN" && (
               <View className="flex-row items-center justify-center gap-3">
-                {isLoading && <ActivityIndicator color="#34C759" />}
+                {isLoading && <ActivityIndicator color="#059669" />}
                 <Text
-                  className={`text-[#34C759] text-center text-xl font-Poppins-Medium`}
+                  className={`text-[#059669] text-center text-xl font-Poppins-Medium`}
                 >
                   Check-In
                 </Text>
@@ -193,7 +195,7 @@ const CheckInCard3 = () => {
 
             {shiftStatus == "CHECKED_OUT" && (
               <Text
-                className={`text-[black] text-center text-xl font-Poppins-Medium`}
+                className={`text-[#64748B] text-center text-xl font-Poppins-Medium`}
               >
                 Shift Ended
               </Text>

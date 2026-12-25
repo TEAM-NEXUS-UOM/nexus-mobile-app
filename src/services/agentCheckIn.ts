@@ -1,17 +1,23 @@
 import api from "@/api/api";
 import { getCurrentLocation } from "../../utils/locations";
 
-export interface CheckInInfo {
-  shiftId: string;
-  agentId: string;
-  shiftDate: string;
-  checkInAt: string;
-  checkOutAt: string | null;
-  checkInLat: number;
-  checkInLng: number;
-  checkOutLat: number | null;
-  checkOutLng: number | null;
-}
+
+import type { components, paths } from "@/api/schema";
+
+export type CheckInInfo = components["schemas"]["AgentDayShiftResponse"];
+
+
+// export interface CheckInInfo {
+//   shiftId: string;
+//   agentId: string;
+//   shiftDate: string;
+//   checkInAt: string;
+//   checkOutAt: string | null;
+//   checkInLat: number;
+//   checkInLng: number;
+//   checkOutLat: number | null;
+//   checkOutLng: number | null;
+// }
 const shiftDate = new Date().toLocaleDateString("en-CA", {
   timeZone: "Asia/Colombo",
 });

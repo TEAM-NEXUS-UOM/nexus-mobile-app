@@ -10,6 +10,11 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Modal,
+  Platform,
+  KeyboardAvoidingView,
+  Alert,
+  TextInput,
 } from "react-native";
 import * as Progress from "react-native-progress";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -22,12 +27,41 @@ import axios from "axios";
 import { updateTripStopStatus } from "@/services/tripService";
 import { useState } from "react";
 
+
+
 const DeliveryCheckList = () => {
   const router = useRouter();
   const {tripstop,tripCompletePrecen} = useLocalSearchParams()
   const [isLoading,setIsLoading] = useState<boolean>()
 
+  const [isReasonModalVisible, setIsReasonModalVisible] = useState(false);
+  const [failureReason, setFailureReason] = useState("");
+
   const tripStopDetails:TripStopResponse = JSON.parse(tripstop as string)
+
+  const updateTripStopStatusHandler = async(status:string,failureReason:string|null)=>{
+    try{
+      setIsLoading(true)
+      await updateTripStopStatus(tripStopDetails.tripId,tripStopDetails.tripStopId,status,failureReason)
+      router.dismissAll();
+    }
+    catch(err){
+      if (axios.isAxiosError(err)) {
+        if (!err.response) {
+          alert(
+            "Cannot connect to the server. Please check your internet connection or try again later."
+          );
+        } else {
+          alert(err.response.data?.message || "Try again in few minutes");
+        }
+      } else {
+        alert("Something went wrong.");
+      }
+    } finally {
+        setIsLoading(false);
+      
+    }
+  }
 
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
@@ -121,7 +155,9 @@ const DeliveryCheckList = () => {
           <View className="flex-row justify-around gap-3">
             <TouchableOpacity
               className="flex-1 bg-[#EAEEFC] my-2 p-3 rounded-[24px]"
-              onPress={() => router.navigate("/(supporttabs)/ProductDetails")}
+              onPress={() => router.push({pathname:'/ProductDetails',
+                params:{productDetails:JSON.stringify(tripStopDetails.items)}
+              })}
             >
               <Text className="text-center font-Poppins-Medium">
                 View Product List
@@ -130,7 +166,16 @@ const DeliveryCheckList = () => {
 
             <TouchableOpacity
               className="flex-1 bg-[#EAEEFC] my-2 p-3 rounded-[24px]"
-              onPress={() => router.navigate("/(supporttabs)/FileAComplaint")}
+              onPress={() =>
+                router.push({
+                  pathname: "/(supporttabs)/FileAComplaint",
+                  params: {
+                    tripID: tripStopDetails.tripId,
+                    tripStopID: tripStopDetails.tripStopId,
+                    tripStopName: tripStopDetails.outletName,
+                  },
+                })
+              }
             >
               <Text className="text-center font-Poppins-Medium">
                 File a complaint
@@ -150,38 +195,140 @@ const DeliveryCheckList = () => {
 
         <TouchableOpacity
           onPress={async() => {
-            try{
-              setIsLoading(true)
-              const response = await updateTripStopStatus(tripStopDetails.tripId,tripStopDetails.tripStopId,"COMPLETED")
-              router.dismissAll();
-            }
-            catch(err){
-              if (axios.isAxiosError(err)) {
-                if (!err.response) {
-                  alert(
-                    "Cannot connect to the server. Please check your internet connection or try again later."
-                  );
-                } else {
-                  alert(err.response.data?.message || "Try again in few minutes");
-                }
-              } else {
-                alert("Something went wrong.");
-              }
-            } finally {
-                setIsLoading(false);
-              
-            }
+            await updateTripStopStatusHandler("COMPLETED",null)
           }}
         >
-          <View className="flex-row gap-3 bg-[#15803D] rounded-[24px] p-4 m-2 items-center justify-center">
+          <View className="flex-row gap-3 bg-[#15803D] rounded-[18px] p-4 m-2 items-center justify-center">
           {isLoading && <ActivityIndicator color={"white"}/>}
-            <Text className="font-Poppins-SemiBold text-xl text-white ">
+            <Text className="font-Poppins-Medium text-xl text-white ">
              
               Delivery Completed
             </Text>
           </View>
         </TouchableOpacity>
+
+        <View className="flex-row w-full gap-2">
+          <TouchableOpacity
+            className="flex-1"
+            activeOpacity={0.75}
+            onPress={async () => {
+              await updateTripStopStatusHandler("SKIPPED", null);
+            }}
+            disabled={isLoading}
+          >
+            <View
+              className="flex-row gap-2 bg-white border border-[#E2E8F0] rounded-[18px] p-3.5 m-2 items-center justify-center"
+              style={{
+                opacity: isLoading ? 0.55 : 1,
+                shadowColor: "#0F172A",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.05,
+                shadowRadius: 6,
+                elevation: 2,
+              }}
+            >
+              <Feather name="skip-forward" size={16} color="#475569" />
+              <Text className="font-Poppins-Medium text-sm text-[#334155]">
+                Skip the stop
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            className="flex-1"
+            activeOpacity={0.75}
+            onPress={() => setIsReasonModalVisible(true)}
+            disabled={isLoading}
+          >
+            <View
+              className="flex-row gap-2 bg-white border border-[#E2E8F0] rounded-[18px] p-3.5 m-2 items-center justify-center"
+              style={{
+                opacity: isLoading ? 0.55 : 1,
+                shadowColor:"#0F172A",
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.08,
+                shadowRadius: 6,
+                elevation: 2,
+              }}
+            >
+              <Feather name="x-circle" size={16} color="#E11D48" />
+              <Text className="font-Poppins-Medium text-sm text-[#E11D48]">
+                Delivery Failed
+              </Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+        
       </ScrollView>
+
+
+{/* Model view */}
+      <Modal
+  visible={isReasonModalVisible}
+  transparent
+  animationType="fade"
+  onRequestClose={() => setIsReasonModalVisible(false)}
+>
+  <KeyboardAvoidingView
+    behavior={Platform.OS === "ios" ? "padding" : undefined}
+    className="flex-1 justify-center items-center bg-black/50 px-6"
+  >
+    <View className="bg-white w-full rounded-3xl p-5">
+
+      <Text className="font-Poppins-SemiBold text-xl">
+        Delivery Failed
+      </Text>
+
+      <Text className="font-Poppins-Regular text-gray-500 mt-2">
+        Please provide a reason for the unsuccessful delivery.
+      </Text>
+
+      <TextInput
+        value={failureReason}
+        onChangeText={setFailureReason}
+        placeholder="Enter failure reason..."
+        multiline
+        textAlignVertical="top"
+        className="bg-gray-100 rounded-2xl p-4 mt-4 min-h-[110px] font-Poppins-Regular"
+      />
+
+      <View className="flex-row gap-3 mt-5">
+
+        <TouchableOpacity
+          className="flex-1 bg-gray-100 rounded-2xl p-3"
+          onPress={() => {
+            setIsReasonModalVisible(false);
+            setFailureReason("");
+          }}
+        >
+          <Text className="text-center font-Poppins-Medium">
+            Cancel
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="flex-1 bg-red-600 rounded-2xl p-3"
+          onPress={async () => {
+            if (!failureReason.trim()) {
+              Alert.alert("Required", "Please enter a reason.");
+              return;
+            }
+
+            await updateTripStopStatusHandler("FAILED",failureReason);
+
+            setIsReasonModalVisible(false);
+            setFailureReason("");
+          }}
+        >
+          <Text className="text-center text-white font-Poppins-Medium">
+            Submit
+          </Text>
+        </TouchableOpacity>
+
+      </View>
+    </View>
+  </KeyboardAvoidingView>
+</Modal>
     </SafeAreaView>
   );
 };
