@@ -5,16 +5,18 @@ import { TripResponse } from "@/services/tripService";
 import LottieView from "lottie-react-native";
 import { Images } from "@/assets/assets";
 
-interface props {
+interface Props {
   tripList: TripResponse[];
 }
 
-const OngoingTask = ({ tripList }: props) => {
+// Section displaying ongoing trips or an empty state
+const OngoingTask = ({ tripList }: Props) => {
   return (
     <View className="mt-3">
       <Text className="mx-2 font-Poppins-Medium text-xl my-2">
-        Ongoin Tasks
+        Ongoing Tasks
       </Text>
+      {/* Empty state when no tasks are in progress */}
       {tripList.length === 0 && (
   <View className="items-center justify-center w-full h-48">
     <LottieView
@@ -31,6 +33,7 @@ const OngoingTask = ({ tripList }: props) => {
   </View>
 )}
       
+      {/* List of ongoing task cards */}
       {tripList.map((trip) => (
         <OngoingTaskCard type={1} key={trip.tripId} trip={trip} />
       ))}

@@ -1,72 +1,86 @@
-import { View, Text, Pressable,TouchableOpacity,FlatList,Image,TextInput,StyleSheet, ActivityIndicator } from 'react-native'
-import React, { useState,useRef,useMemo } from 'react'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { useRouter,useLocalSearchParams } from 'expo-router';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import BottomSheet, { BottomSheetView } from '@gorhom/bottom-sheet';
-import MapView, { Marker, Polyline } from 'react-native-maps';
-import Feather from '@expo/vector-icons/Feather'
-import EvilIcons from '@expo/vector-icons/EvilIcons'
-import { TripResponse, TripStopResponse, updateTripStopStatus } from '@/services/tripService';
-import axios from 'axios';
+import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
+import React, { useRef, useMemo, useState, useEffect } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter, useLocalSearchParams } from "expo-router";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import BottomSheet, { BottomSheetView } from "@gorhom/bottom-sheet";
+import MapView, { Marker } from "react-native-maps";
+import EvilIcons from "@expo/vector-icons/EvilIcons";
+import { TripStopResponse } from "@/services/tripService";
+import { getCurrentLocation } from "../../../utils/locations";
 
-import makeACall from '../../../utils/phoneCallComponent';
-
-
-
+// Screen displaying all trip stop locations on a map and bottom sheet
 const ViewLocations = () => {
-  const router = useRouter()
+  const router = useRouter();
   const bottomSheetRef = useRef<BottomSheet>(null);
-  const {trtipStopList,tripCompletePrecen } = useLocalSearchParams();
+  const { trtipStopList } = useLocalSearchParams();
+  // Parse trip stops passed via route params
   const stopList: TripStopResponse[] = JSON.parse(trtipStopList as string);
 
-  
+  const [coordinate, setCoordinate] = useState<{
+    latitude: number;
+    longitude: number;
+  } | null>(null);
 
-  const snapPoints = useMemo(() => ['15%', '50%', '90%'], []);
-  
+  useEffect(() => {
+    const getLocation = async () => {
+      try {
+        const location = await getCurrentLocation();
+        setCoordinate({
+          latitude: location.latitude,
+          longitude: location.longitude,
+        });
+      } catch (err) {
+        Alert.alert("Error", "Failed to get current location");
+        router.back();
+      }
+    };
+    getLocation();
+  }, []);
+
+  // Heights the bottom sheet can snap to
+  const snapPoints = useMemo(() => ["15%", "50%", "90%"], []);
+
   return (
     <View className="flex-1">
+      {/* Full-screen map with stop markers */}
       <MapView
-  style={StyleSheet.absoluteFill}
-  initialRegion={{
-    latitude: 6.8982,
-    longitude: 79.9270,
-    latitudeDelta: 0.30,
-    longitudeDelta: 0.15,
-  }}
->
-
-
-
-    {stopList.map((stop)=>
-        <Marker
-        key={stop.tripStopId}
-        coordinate={{
-          latitude: stop.latitude,
-          longitude:  stop.longitude,
+        style={StyleSheet.absoluteFill}
+        initialRegion={{
+          latitude: 6.8982,
+          longitude: 79.927,
+          latitudeDelta: 0.3,
+          longitudeDelta: 0.15,
         }}
-        title={stop.outletName}
-        pinColor="red"
-      />
+      >
+        {/* Markers for each stop */}
+        {stopList.map((stop) => (
+          <Marker
+            key={stop.tripStopId}
+            coordinate={{
+              latitude: stop.latitude ?? 0,
+              longitude: stop.longitude ?? 0,
+            }}
+            title={stop.outletName}
+            pinColor="red"
+          />
+        ))}
 
-    )}
- 
-  <Marker
-    coordinate={{
-      latitude: 7.0010,
-      longitude: 79.9540,
-    }}
-    title="Kadawatha"
-    description="Start"
-    pinColor="green"
-  />
+        {/* Starting point marker */}
+        <Marker
+          coordinate={{
+            latitude: coordinate?.latitude || 0,
+            longitude: coordinate?.longitude || 0,
+          }}
+          title="You are here"
+          pinColor="green"
+        />
+      </MapView>
 
-  
-</MapView>
-
+      {/* Floating top navigation bar */}
       <SafeAreaView
         className="px-4"
-        edges={['top', 'left', 'right']}
+        edges={["top", "left", "right"]}
         pointerEvents="box-none"
       >
         <View
@@ -80,46 +94,49 @@ const ViewLocations = () => {
             <MaterialIcons name="arrow-back" size={24} color="black" />
           </Pressable>
 
-          <Text className="text-xl font-Poppins-Medium text-white">View Route</Text>
+          <Text className="text-xl font-Poppins-Medium text-white">
+            View Route
+          </Text>
         </View>
       </SafeAreaView>
 
+      {/* Bottom sheet listing today's stop locations */}
       <BottomSheet
         ref={bottomSheetRef}
         snapPoints={snapPoints}
         index={1}
-        onChange={index => {
-          console.log('onChange', index);
+        onChange={(index) => {
+          console.log("onChange", index);
         }}
         onClose={() => {
-          console.log('closed');
+          console.log("closed");
         }}
       >
-        <BottomSheetView style={{ flex: 1, padding: 15,}}>
+        <BottomSheetView style={{ flex: 1, padding: 15 }}>
+          <Text className="font-Poppins-Light text-md mt-2 text-base">
+            Today locations
+          </Text>
+          {stopList.map((item, index) => (
+            <View
+              key={index}
+              className="p-4 m-2 rounded-[24px] bg-[#F6F7F9] border-2 border-[#E3E6EB]"
+            >
+              <Text className="font-Poppins-Regular text-xl ">
+                {item.outletName}
+              </Text>
+              <View className="flex-row items-center mt-2">
+                <EvilIcons name="location" size={20} color="black" />
 
-
-          
-          <Text className='font-Poppins-Light text-md mt-2 text-base'>Today locations</Text>
-          {stopList.map((item,index) => (
-
-        <View key={index} className='p-4 m-2 rounded-[24px] bg-[#F6F7F9] border-2 border-[#E3E6EB]'>
-          <Text className='font-Poppins-Regular text-xl '>{item.outletName}</Text>
-          <View className="flex-row items-center mt-2">
-            <EvilIcons name="location" size={20} color="black" />
-
-            <Text className="font-Poppins-Light text-base flex-1">
-              {item.address}
-            </Text>
-          </View>
-        </View>
-      ))}
-
-          
+                <Text className="font-Poppins-Light text-base flex-1">
+                  {item.address}
+                </Text>
+              </View>
+            </View>
+          ))}
         </BottomSheetView>
       </BottomSheet>
     </View>
-  )
-}
+  );
+};
 
 export default ViewLocations;
-

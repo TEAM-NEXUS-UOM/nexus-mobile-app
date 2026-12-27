@@ -6,17 +6,19 @@ import * as Progress from "react-native-progress";
 import { useRouter } from "expo-router";
 import { TripResponse } from "@/services/tripService";
 
-interface prop {
+interface Props {
   type: number;
   trip: TripResponse;
 }
 
-const OngoingTaskCard = ({ type, trip }: prop) => {
+// Card displaying an in-progress delivery or pickup task
+const OngoingTaskCard = ({ type, trip }: Props) => {
   const router = useRouter();
 
-  const tripCompletePrecen = trip?.stops?.length
+  // Calculate completion progress across all stops
+  const tripCompletePercent = trip?.stops?.length
     ? trip.stops.filter((stop) => stop.status === "COMPLETED").length /
-      trip.stops.length
+    trip.stops.length
     : 0;
 
   return (
@@ -27,28 +29,30 @@ const OngoingTaskCard = ({ type, trip }: prop) => {
           numberOfLines={1}
         >
           {type ? "Delivery : " : "Pickup : "}
-          {trip.tripId.substring(34, 36)}
+          {`TRIP-${trip.tripId?.substring(30, 36)}` || "N/A"}
         </Text>
 
+        {/* Button to report an issue for this trip */}
         <TouchableOpacity
           className="flex-row items-center justify-center gap-2  mt-3 p-3 rounded-[24px] border border-gray-200"
           onPress={() =>
             router.push({
               pathname: "/(supporttabs)/ReportIssue",
               params: {
-                tripCompletePrecen,
-                tripID:trip?.tripId
+                tripCompletePercent,
+                tripID: trip?.tripId
               },
             })}
         >
           <Feather name="alert-circle" size={16} color="#DC2626" />
-          <Text className="text-center font-Poppins-Medium ext-gray-700">
+          <Text className="text-center font-Poppins-Medium text-gray-700">
             Report an issue
           </Text>
         </TouchableOpacity>
       </View>
-      <View></View>
 
+
+      {/* Progress ring that opens delivery or pickup details */}
       <Pressable
         onPress={() => {
           if (type) {
@@ -66,13 +70,13 @@ const OngoingTaskCard = ({ type, trip }: prop) => {
       >
         <Progress.Circle
           size={70}
-          progress={tripCompletePrecen}
+          progress={tripCompletePercent}
           thickness={4}
           color="#2A44D4"
           unfilledColor="#D1D5DB"
           borderWidth={0}
           showsText
-          formatText={() => `${Math.round(tripCompletePrecen * 100)}%`}
+          formatText={() => `${Math.round(tripCompletePercent * 100)}%`}
           textStyle={{
             fontFamily: "Poppins-Medium",
             fontSize: 16,

@@ -68,7 +68,7 @@ const loginscreen = () => {
             try {
               await authContext!.login(values.Username, values.Password);
 
-              alert("Login Succesfull");
+              alert("Login Successful");
 
               router.navigate("/(maintabs)");
             } catch (error) {
@@ -86,12 +86,12 @@ const loginscreen = () => {
                 alert("Something went wrong.");
               }
             }
-            finally{
+            finally {
               setSubmitting(false);
             }
           }}
         >
-          {({ values, handleChange, handleSubmit, touched, errors,isSubmitting }) => (
+          {({ values, handleChange, handleSubmit, touched, errors, isSubmitting }) => (
             <>
               <View className="flex-1 px-6">
                 {/* Scrollable Content */}
@@ -122,11 +122,10 @@ const loginscreen = () => {
                   <View className="w-full gap-4">
                     {/* Username */}
                     <View
-                      className={`flex-row bg-white p-4 rounded-[14px] border-2 ${
-                        touched.Username && errors.Username
+                      className={`flex-row bg-white p-4 rounded-[14px] border-2 ${touched.Username && errors.Username
                           ? "border-red-500"
                           : "border-[#E3E6EB]"
-                      }  items-center`}
+                        }  items-center`}
                     >
                       <FontAwesome6 name="user" size={20} color="gray" />
 
@@ -153,11 +152,10 @@ const loginscreen = () => {
 
                     {/* Password */}
                     <View
-                      className={`flex-row bg-white p-4 rounded-[14px] border-2 ${
-                        touched.Password && errors.Password
+                      className={`flex-row bg-white p-4 rounded-[14px] border-2 ${touched.Password && errors.Password
                           ? "border-red-500"
                           : "border-[#E3E6EB]"
-                      } items-center`}
+                        } items-center`}
                     >
                       <FontAwesome6 name="key" size={20} color="gray" />
 
@@ -189,9 +187,9 @@ const loginscreen = () => {
                 <View className="gap-4 pt-4 pb-6 my-3">
                   <Pressable
                     onPress={() => handleSubmit()}
-                    className="flex-row items-center justify-center gap-4 bg-[#2A44D4] py-4 rounded-full items-center"
+                    className="flex-row items-center justify-center gap-4 bg-[#2A44D4] py-4 rounded-full"
                   >
-                    {isSubmitting &&  <ActivityIndicator color="white" />}
+                    {isSubmitting && <ActivityIndicator color="white" />}
                     <Text className="font-Poppins-Medium text-white text-lg">
                       Log in
                     </Text>

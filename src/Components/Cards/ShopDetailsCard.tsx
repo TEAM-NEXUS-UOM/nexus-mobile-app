@@ -7,11 +7,12 @@ import { useRouter } from 'expo-router'
 import { TripStopResponse } from '@/services/tripService'
 import makeACall from '../../../utils/phoneCallComponent'
 
-interface prop{
+interface Props{
   stop:TripStopResponse
 }
 
-const ShopDetailsCard = ({stop}:prop) => {
+// Card displaying a delivery stop's shop info and quick actions
+const ShopDetailsCard = ({stop}:Props) => {
   const router = useRouter()
 
   return (
@@ -19,6 +20,7 @@ const ShopDetailsCard = ({stop}:prop) => {
 
       <View className="flex-row justify-between items-center mb-3 w-full">
 
+        {/* Shop name and address */}
         <View className="flex-1">
           <Text className="font-Poppins-SemiBold text-2xl">
             {stop.outletName}
@@ -33,6 +35,7 @@ const ShopDetailsCard = ({stop}:prop) => {
           </View>
         </View>
 
+        {/* Call shop contact */}
         <Pressable 
         onPress={async()=>{
 
@@ -49,6 +52,7 @@ const ShopDetailsCard = ({stop}:prop) => {
 
       </View>
 
+      {/* Open product list for this stop */}
       <TouchableOpacity
         className="bg-[#EAEEFC] my-2 p-4 rounded-[24px] w-full"
         onPress={() => router.push({pathname:'/ProductDetails',

@@ -1,21 +1,23 @@
-import Header from "@/Components/Header";
+import DropdownComponent from "@/components/Dropdownlist";
+import Header from "@/components/Header";
+import AntDesign from "@expo/vector-icons/AntDesign";
+import Feather from "@expo/vector-icons/Feather";
+import { Formik } from "formik";
 import {
-  View,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   Text,
   TextInput,
   TouchableOpacity,
-  KeyboardAvoidingView,
-  ScrollView,
-  Platform,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Formik } from "formik";
 import * as Yup from "yup";
-import AntDesign from "@expo/vector-icons/AntDesign";
-import Feather from "@expo/vector-icons/Feather";
-import DropdownComponent from "@/Components/Dropdownlist";
 
+// Screen for adding a new shop
 const AddNewShop = () => {
+  // validation schema
   const validationSchema = Yup.object({
     shopName: Yup.string().trim().required("Shop name is required"),
 
@@ -28,17 +30,17 @@ const AddNewShop = () => {
 
     Location: Yup.string().trim().required("Location is required"),
 
-    typoFShop: Yup.number()
-      .notOneOf([0], "Please select a type")
-      .required("Shop type is required"),
+    typeOfShop: Yup.string().trim().required("Shop type is required"),
   });
 
   return (
     <SafeAreaView className="flex-1 px-2 pb-0" edges={["top", "left", "right"]}>
+      
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
+        {/* Top header */}
         <Header />
 
         <ScrollView
@@ -46,13 +48,14 @@ const AddNewShop = () => {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
+          {/* Shop registration form */}
           <Formik
             initialValues={{
               shopName: "",
               shopOwnerName: "",
               contactNumber: "",
               Location: "",
-              typoFShop: 0,
+              typeOfShop: "",
               specialReq: "",
             }}
 
@@ -74,6 +77,7 @@ const AddNewShop = () => {
             }) => (
               <>
                 <View className="m-2 my-4 p-2">
+                  {/* Shop name field */}
                   <Text className="px-2 font-Poppins-Medium text-lg">
                     Name of the shop
                   </Text>
@@ -98,6 +102,7 @@ const AddNewShop = () => {
                     <Text className="text-red-500 px-2">{errors.shopName}</Text>
                   )}
 
+                  {/* Shop owner name field */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Shop owner name
                   </Text>
@@ -124,6 +129,7 @@ const AddNewShop = () => {
                     </Text>
                   )}
 
+                  {/* Contact number field */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Contact Number
                   </Text>
@@ -151,11 +157,12 @@ const AddNewShop = () => {
                     </Text>
                   )}
 
+                  {/* Location field */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Location
                   </Text>
                   <View
-                    className={`flex-row bg-white p-4 rounded-[14px] my-2 border-2 ] items-center ${
+                    className={`flex-row bg-white p-4 rounded-[14px] my-2 border-2  items-center ${
                       touched.Location && errors.Location
                         ? "border-red-500"
                         : "border-[#E3E6EB]"
@@ -175,23 +182,25 @@ const AddNewShop = () => {
                     <Text className="text-red-500 px-2">{errors.Location}</Text>
                   )}
 
+                  {/* Shop type dropdown */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Type of the shop
                   </Text>
                   <DropdownComponent
                     type={1}
-                    alerts={!!errors.typoFShop}
-                    func={(type: number) => {
-                      setFieldValue("typoFShop", type);
-                      setFieldTouched("typoFShop", true, false);
+                    alerts={!!errors.typeOfShop}
+                    func={(type: string) => {
+                      setFieldValue("typeOfShop", type);
+                      setFieldTouched("typeOfShop", true, false);
                     }}
                   />
-                  {touched.typoFShop && errors.typoFShop && (
+                  {touched.typeOfShop && errors.typeOfShop && (
                     <Text className="text-red-500 px-2">
-                      {errors.typoFShop}
+                      {errors.typeOfShop}
                     </Text>
                   )}
 
+                  {/* Optional special requests field */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Special requests
                   </Text>
@@ -216,6 +225,7 @@ const AddNewShop = () => {
                     />
                   </View>
                 </View>
+                {/* Submit form button */}
                 <TouchableOpacity
                   activeOpacity={0.8}
                   onPress={() => {

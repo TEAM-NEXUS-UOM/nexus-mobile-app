@@ -15,9 +15,9 @@ import {
 import * as Progress from "react-native-progress";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import PickupChecklistComponent from "@/Components/PickupChecklistComponent";
+import PickupChecklistComponent from "@/components/PickupChecklistComponent";
 
-const DeliveryCheckList = () => {
+const PickupChecklist = () => {
   const router = useRouter();
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
@@ -119,12 +119,7 @@ const DeliveryCheckList = () => {
           </View>
         </View>
 
-        {/* <View className="bg-white p-4 m-1 my-[20px] rounded-[24px] border-2 border-[#E3E6EB]">
-       <Text className="font-Poppins-Medium text-xl m-3">
-          Delivery Checklist
-        </Text>
-        <Checklist/>
-       </View> */}
+       
 
         <PickupChecklistComponent />
 
@@ -144,4 +139,4 @@ const DeliveryCheckList = () => {
   );
 };
 
-export default DeliveryCheckList;
+export default PickupChecklist;

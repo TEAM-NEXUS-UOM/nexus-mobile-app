@@ -1,6 +1,6 @@
-import { View, ActivityIndicator,Text } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
-import { useEffect, useMemo, useRef, useState ,useCallback} from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -10,54 +10,60 @@ import BottomSheet, { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 
 import { StatusBar } from "expo-status-bar";
 
-import AssignedTasks from "@/Components/AssignedTasks";
-import CheckInCard3 from "@/Components/CheckInCard_V3";
-import CheckInCard4 from "@/Components/CheckInCard_V4";
-import Header2 from "@/Components/Header_V2";
-import HeaderBackground from "@/Components/HeaderBackground";
-import OngoingTask from "@/Components/OngoingTask";
+import AssignedTasks from "@/components/AssignedTasks";
+import CheckInCard3 from "@/components/CheckInCard";
+import CheckInCard4 from "@/components/AgentDetailsOnHomepage";
+import Header2 from "@/components/Header_V2";
+import HeaderBackground from "@/components/HeaderBackground";
+import OngoingTask from "@/components/OngoingTask";
 
 import { getTodayTrip as getTodayTripAPI, TripResponse } from "@/services/tripService";
 import axios from "axios";
-import LottieView from "lottie-react-native";
-import { Images } from "@/assets/assets";
 
-const settings = () => {
+// Home screen showing agent info and today's trips
+const index = () => {
   const router = useRouter();
 
+  
   const bottomSheetRef = useRef<BottomSheet>(null);
 
-  const { type } = useLocalSearchParams();
-
+  // Heights the bottom sheet can snap to
   const snapPoints = useMemo(() => ["60%", "80%"], []);
 
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const [ongoinTrip, setOngoinTrip] = useState<TripResponse[]>([]);
+  // list for ongoing trips
+  const [ongoingTrip, setOngoinTrip] = useState<TripResponse[]>([]);
+  // list for assigned trip
   const [assignedTrip, setAssignedTrip] = useState<TripResponse[]>([]);
 
+  // Separate trips got from API call into ongoing and planned
   const divideTrips = (todayTrips: TripResponse[]) => {
     const ongoing = todayTrips.filter(
       (trip) => trip.status === "IN_PROGRESS"
     );
-  
+    // for ongoing only consider trips with IN_PROGRESS status
+
     const assigned = todayTrips.filter(
       (trip) => trip.status === "PLANNED"
     );
-  
+    // for ongoing only consider trips with IN_PROGRESS status
+
     setOngoinTrip(ongoing);
     setAssignedTrip(assigned);
   };
 
 
+  // Fetch trips 
   useFocusEffect(
     useCallback(() => {
+      
       let isActive = true;
-  
+
       const fetchTrips = async () => {
         try {
           const response = await getTodayTripAPI();
-          
+
           console.log("Trip checked")
           if (isActive) {
             divideTrips(response);
@@ -81,11 +87,12 @@ const settings = () => {
           }
         }
       };
-  
+
       fetchTrips();
-  
+
+      // Ignore state updates if screen loses focus
       return () => {
-        isActive = false; 
+        isActive = false;
       };
     }, [])
   );
@@ -105,7 +112,7 @@ const settings = () => {
         <Header2 />
         <CheckInCard4 />
       </SafeAreaView>
-
+ 
       {/* Bottom Sheet */}
       <BottomSheet
         ref={bottomSheetRef}
@@ -118,7 +125,7 @@ const settings = () => {
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
         }}
-        
+
       >
         {/* Scrollable Content */}
         <BottomSheetScrollView
@@ -129,41 +136,33 @@ const settings = () => {
           }}
           showsVerticalScrollIndicator={false}
         >
+          {/* Check-in card */}
           <CheckInCard3 />
 
+          {/* Loading indicators or trip task lists */}
           {isLoading ? (
             <View className="mt-2">
-              <Text className='mx-2 font-Poppins-Medium text-xl my-4'>Ongoin Tasks</Text>
+              <Text className='mx-2 font-Poppins-Medium text-xl my-4'>Ongoing Tasks</Text>
               <View className="items-center justify-center my-5">
-             
-                <ActivityIndicator color={"#2A44D4"}/>
 
-                {/* <LottieView
-                        source={Images.loading}
-                        autoPlay
-                        loop
-                        resizeMode="contain"
-                        style={{
-                          width: "40%",
-                          height: "40%",
-                        }}
-                      /> */}
-                
+                <ActivityIndicator color={"#2A44D4"} />
+
+
               </View>
 
 
               <Text className='mx-2 font-Poppins-Medium text-xl my-4'>Tasks assigned for today</Text>
               <View className="items-center justify-center my-5">
-             
-             <ActivityIndicator color={"#2A44D4"}/>
-             
-           </View>
+
+                <ActivityIndicator color={"#2A44D4"} />
+
+              </View>
             </View>
           ) : (
             <>
-              <OngoingTask tripList={ongoinTrip} />
+              <OngoingTask tripList={ongoingTrip} />
 
-              <AssignedTasks  tripList={assignedTrip}/>
+              <AssignedTasks tripList={assignedTrip} />
             </>
           )}
         </BottomSheetScrollView>
@@ -172,4 +171,4 @@ const settings = () => {
   );
 };
 
-export default settings;
+export default index;

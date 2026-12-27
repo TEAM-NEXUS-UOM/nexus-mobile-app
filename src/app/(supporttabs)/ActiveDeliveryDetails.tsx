@@ -1,54 +1,61 @@
+import ShopDetailsCard from "@/components/Cards/ShopDetailsCard";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
-  View,
-  Text,
-  Pressable,
-  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
   FlatList,
   Linking,
-  Alert,
-  ActivityIndicator,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
-import React, { useCallback, useEffect, useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import * as Progress from "react-native-progress";
-import ShopDetailsCard from "@/Components/Cards/ShopDetailsCard";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { LinearGradient } from "expo-linear-gradient";
 
 import {
   getSkippedStops,
+  getTripDetailsByID,
   TripResponse,
   TripStopResponse,
 } from "@/services/tripService";
-import { getTripDetailsByID } from "@/services/tripService";
 import axios from "axios";
 
 import { updateTripStatus as updateTripStatusAPI } from "@/services/tripService";
 
+// Screen displaying details and stops for a delivery trip
 const ActiveDeliveryDetails = () => {
   const router = useRouter();
 
+  
   const { type, isOngoing, trip } = useLocalSearchParams<{
     type: string;
     isOngoing: string;
     trip: string;
   }>();
 
+  // Trip details
   const [tripData, setTripData] = useState<TripResponse>();
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const tripCompletePrecen = tripData?.stops?.length
+  // Calculate completion progress across all stops
+  const tripCompletePercent = tripData?.stops?.length
     ? tripData.stops.filter((stop) => stop.status === "COMPLETED").length /
-      tripData.stops.length
+    tripData.stops.length
     : 0;
 
+  // Check if the agent has currently arrived at a stop
   const arrived =
     tripData?.stops?.find((stop) => stop.status === "ARRIVED") ?? null;
 
+  // Remaining stops to visit (pending, arrived, or skipped)
   const [nextStopsList, setNextStopsList] = useState<TripStopResponse[]>([]);
 
+  // Fetch trip details and update trip status when screen is focused
   useFocusEffect(
     useCallback(() => {
       let isFocused = true;
@@ -126,6 +133,7 @@ const ActiveDeliveryDetails = () => {
 
   const list = [1, 2, 3, 4, 5];
 
+  // Summary card and actions rendered above the stops list
   const topComponent = (
     <>
       <LinearGradient
@@ -145,21 +153,21 @@ const ActiveDeliveryDetails = () => {
             </Text>
 
             <Text className="font-Poppins-SemiBold text-3xl text-white">
-              {tripData?.tripId?.substring(0, 8)}
+            {`TRIP-${tripData?.tripId?.substring(30, 36)}` || "N/A"}
             </Text>
           </View>
 
           <View>
             <Progress.Circle
               size={70}
-              progress={tripCompletePrecen}
+              progress={tripCompletePercent}
               thickness={4}
               color="#ffffff"
               unfilledColor="#D1D5DB"
               borderWidth={0}
               showsText
               formatText={() =>
-                `${Math.round((tripCompletePrecen ?? 0) * 100)}%`
+                `${Math.round((tripCompletePercent ?? 0) * 100)}%`
               }
               textStyle={{
                 fontFamily: "Poppins-Medium",
@@ -200,6 +208,7 @@ const ActiveDeliveryDetails = () => {
 
         {/* Action Buttons */}
         <View className="flex-row justify-around gap-3">
+          {/* Call the assigned driver */}
           <TouchableOpacity
             className="flex-1 bg-white my-2 p-3 rounded-[24px]"
             onPress={async () => {
@@ -235,9 +244,10 @@ const ActiveDeliveryDetails = () => {
           >
             <Text className="text-center font-Poppins-Medium">Call Driver</Text>
           </TouchableOpacity>
-
+         
           {isOngoing == "Yes" ? (
             <>
+              {/* Open checklist if arrived, otherwise view route */}
               <TouchableOpacity
                 className={`flex-1 ${nextStopsList ? "bg-white" : "bg-white/50"} my-2 p-3 rounded-[24px]`}
                 onPress={() => {
@@ -246,7 +256,7 @@ const ActiveDeliveryDetails = () => {
                       pathname: "/(supporttabs)/DeliveryCheckList",
                       params: {
                         tripstop: JSON.stringify(arrived),
-                        tripCompletePrecen: tripCompletePrecen,
+                        tripCompletePercent: tripCompletePercent,
                       },
                     });
                   } else {
@@ -255,7 +265,7 @@ const ActiveDeliveryDetails = () => {
                       params: {
                         type: "delivery",
                         trtipStopList: JSON.stringify(nextStopsList),
-                        tripCompletePrecen: tripCompletePrecen,
+                        tripCompletePercent: tripCompletePercent,
                       },
                     });
                   }
@@ -269,6 +279,7 @@ const ActiveDeliveryDetails = () => {
             </>
           ) : (
             <>
+              {/* Preview all stop locations */}
               <TouchableOpacity
                 className={`flex-1 ${nextStopsList ? "bg-white" : "bg-white/50"} my-2 p-3 rounded-[24px]`}
                 onPress={() => {
@@ -276,7 +287,7 @@ const ActiveDeliveryDetails = () => {
                     pathname: "/(supporttabs)/ViewLocations",
                     params: {
                       trtipStopList: JSON.stringify(tripData?.stops),
-                      tripCompletePrecen: tripCompletePrecen,
+                      tripCompletePercent: tripCompletePercent,
                     },
                   });
                 }}
@@ -297,13 +308,12 @@ const ActiveDeliveryDetails = () => {
               router.push({
                 pathname: "/(supporttabs)/ReportIssue",
                 params: {
-                  tripCompletePrecen,
-                  tripID:tripData?.tripId
+                  tripCompletePercent: tripCompletePercent,
+                  tripID: tripData?.tripId
                 },
               })
             }
           >
-            {/* <Feather name="alert-triangle" size={16} color="#B91C1C" /> */}
             <Text className="text-center font-Poppins-Medium text-[#B91C1C]">
               Report an issue
             </Text>
@@ -320,7 +330,7 @@ const ActiveDeliveryDetails = () => {
                     params: {
                       type: "delivery",
                       trtipStopList: JSON.stringify(nextStopsList),
-                      tripCompletePrecen: tripCompletePrecen,
+                      tripCompletePercent: tripCompletePercent,
                     },
                   });
                 } else {
@@ -355,6 +365,7 @@ const ActiveDeliveryDetails = () => {
         Shop list and detail
       </Text>
 
+      {/* Loading indicator while fetching stops */}
       {isLoading && (
         <View className="flex-1 justify-center items-center">
           <ActivityIndicator color={"#2A44D4"} />
@@ -365,6 +376,7 @@ const ActiveDeliveryDetails = () => {
 
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
+      {/* Top navigation bar */}
       <View className="flex-row items-center justify-center relative my-4">
         <Pressable
           className="absolute left-0 bg-white p-2 rounded-full"

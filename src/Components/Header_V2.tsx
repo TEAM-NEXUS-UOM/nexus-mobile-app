@@ -4,9 +4,9 @@ import AntDesign from '@expo/vector-icons/AntDesign';
 import { useContext } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
-const Header2 = () => {
+const Header_V2 = () => {
   const today = new Date();
-  const useAuth = useContext(AuthContext)
+  const authContext = useContext(AuthContext)
 
   const hour = today.getHours();
 
@@ -41,7 +41,7 @@ const Header2 = () => {
             {
               text: "Yes",
               onPress: () =>
-                useAuth?.logout(),
+                authContext?.logout(),
             },
           ]
         );
@@ -54,4 +54,4 @@ const Header2 = () => {
   )
 }
 
-export default Header2
+export default Header_V2

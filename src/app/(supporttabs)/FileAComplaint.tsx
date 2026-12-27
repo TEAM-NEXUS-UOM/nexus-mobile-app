@@ -20,17 +20,15 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Formik } from "formik";
 import * as Yup from "yup";
 
-import DropdownComponent from "@/Components/Dropdownlist";
-import ImagePickerExample from "../../../utils/ImagePicker";
-import { useState } from "react";
-import axios from "axios";
+import DropdownComponent from "@/components/Dropdownlist";
 import { reportIssue } from "@/services/tripService";
+import axios from "axios";
+import { useState } from "react";
+import ImagePickerExample from "../../../utils/ImagePicker";
 
 // Validation schema
 const validationSchema = Yup.object({
-  typeOfComplaint: Yup.number()
-    .notOneOf([0], "Please select a complaint type")
-    .required("Complaint type is required"),
+  typeOfComplaint: Yup.string().trim().required("Complaint type is required"),
 
   briefComplaint: Yup.string()
     .trim()
@@ -38,22 +36,19 @@ const validationSchema = Yup.object({
     .required("Please enter a complaint"),
 });
 
-const complaint_types = [
-  "",
-  "PRODUCT_DEFECT",
-  "PRODUCT_RETURN",
-  "PAYMENT_ISSUE",
-];
-
-const ActiveDeliveryDetails = () => {
+// Screen for filing a complaint for a delivery stop
+const FileAComplaint = () => {
   const router = useRouter();
 
-  const [isLoading,setIsLoading] = useState<boolean>();
+  // Submission loading state
+  const [isLoading, setIsLoading] = useState<boolean>();
 
-  const { tripID, tripStopID, tripStopName } = useLocalSearchParams<
-  {tripID:string,
-  tripStopID:string,
-  tripStopName:string}>();
+  // Trip and stop details passed via route params
+  const { tripID, tripStopID, tripStopName } = useLocalSearchParams<{
+    tripID: string;
+    tripStopID: string;
+    tripStopName: string;
+  }>();
 
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
@@ -73,26 +68,31 @@ const ActiveDeliveryDetails = () => {
           <Text className="text-xl font-Poppins-Medium">{tripStopName}</Text>
         </View>
 
+        {/* Complaint submission form */}
         <Formik
           initialValues={{
-            typeOfComplaint: 0,
+            typeOfComplaint: "",
             briefComplaint: "",
           }}
           validationSchema={validationSchema}
+
+          // handles form submission
           onSubmit={async (values) => {
             try {
-              console.log(complaint_types[values.typeOfComplaint])
-              setIsLoading(true)          
-                const response = await reportIssue(tripID,complaint_types[values.typeOfComplaint],tripStopID,values.briefComplaint)
-                console.log(response)
-                Alert.alert(
-                  "Issue Reported",
-                  "The issue has been successfully reported.",
-                  [{ text: "OK" }]
-                );
-                router.back()
-              
-            } catch(err) {
+              setIsLoading(true);
+              await reportIssue(
+                tripID,
+                values.typeOfComplaint,
+                tripStopID,
+                values.briefComplaint
+              );
+              Alert.alert(
+                "Issue Reported",
+                "The issue has been successfully reported.",
+                [{ text: "OK" }]
+              );
+              router.back();
+            } catch (err) {
               if (axios.isAxiosError(err)) {
                 if (!err.response) {
                   alert(
@@ -106,9 +106,8 @@ const ActiveDeliveryDetails = () => {
               } else {
                 alert("Something went wrong.");
               }
-            }
-            finally{
-              setIsLoading(false)
+            } finally {
+              setIsLoading(false);
             }
           }}
         >
@@ -132,12 +131,11 @@ const ActiveDeliveryDetails = () => {
                   {/* Complaint type */}
                   <Text className="px-2 font-Poppins-Medium text-lg mt-4">
                     Type of the complaint
-                    
                   </Text>
 
                   <DropdownComponent
                     type={0}
-                    func={(type: number) => {
+                    func={(type: string) => {
                       setFieldValue("typeOfComplaint", type);
                       setFieldTouched("typeOfComplaint", true, false);
                     }}
@@ -156,7 +154,7 @@ const ActiveDeliveryDetails = () => {
                   </Text>
 
                   <View
-                    className={`flex-row bg-white p-4 rounded-[14px] my-2 border-2 border-[#E3E6EB] items-start ${errors.briefComplaint && touched.briefComplaint ? "border-[red]" : "border-[#E3E6EB]"}`}
+                    className={`flex-row bg-white p-4 rounded-[14px] my-2 border-2 items-start ${errors.briefComplaint && touched.briefComplaint ? "border-[red]" : "border-[#E3E6EB]"}`}
                   >
                     <Feather
                       name="edit-3"
@@ -200,7 +198,7 @@ const ActiveDeliveryDetails = () => {
                 onPress={() => handleSubmit()}
               >
                 <View className="bg-[#2A44D4] flex-row gap-3 rounded-[24px] p-4 m-2 items-center justify-center">
-                  {isLoading&& <ActivityIndicator color={"white"}/>}
+                  {isLoading && <ActivityIndicator color={"white"} />}
                   <Text className="font-Poppins-SemiBold text-xl text-white">
                     Submit for review
                   </Text>
@@ -214,4 +212,4 @@ const ActiveDeliveryDetails = () => {
   );
 };
 
-export default ActiveDeliveryDetails;
+export default FileAComplaint;

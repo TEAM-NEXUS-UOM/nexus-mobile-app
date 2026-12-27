@@ -11,7 +11,7 @@ import {
 import * as ImagePicker from "expo-image-picker";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 
-export default function ImagePickerExample() {
+export default function ImagePickerComponent() {
   const [image, setImage] = useState<string | null>(null);
 
   const pickImage = async () => {
