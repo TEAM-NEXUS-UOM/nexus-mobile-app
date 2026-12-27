@@ -2,76 +2,29 @@ import api from "@/api/api";
 
 import type { components, paths } from "@/api/schema";
 
+import { getCurrentLocation } from "../../utils/locations";
+
+// API schema types and status unions for trips and stops
+export type TripResponse = components["schemas"]["TripDetailResponse"];
+export type TripStopResponse = components["schemas"]["TripStopDetailResponse"];
+export type StopItem = components["schemas"]["TripItemResponse"];
+export type CompletedTripSummaryResponse = components["schemas"]["CompletedTripSummaryResponse"];
+
+
 export type DeliveryTripStatus =
   "PLANNED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 
 export type TripStopStatus =
   "PENDING" | "ARRIVED" | "COMPLETED" | "FAILED" | "SKIPPED";
 
-import { getCurrentLocation } from "../../utils/locations";
-
-
-export type TripResponse = components["schemas"]["TripDetailResponse"];
-
-export type TripStopResponse = components["schemas"]["TripStopDetailResponse"];
-
-
-export type stopItem = components["schemas"]["TripItemResponse"];
-
-
-// export interface TripResponse {
-//   tripId: string;
-//   agencyId: string;
-//   agentId: string;
-//   scheduledBy: string;
-//   tripDate: string;
-//   status: string;
-//   startedAt: string;
-//   endedAt: string;
-//   driver: Driver;
-//   vehicle: Vehicle;
-//   stops: TripStopResponse[];
-// }
-
-// export interface Driver {
-//   driverId: string;
-//   fullName: string;
-//   contactNumber: string;
-//   licenceNumber: string;
-// }
-
-// export interface Vehicle {
-//   vehicleId: string;
-//   registrationNumber: string;
-//   vehicleType: string;
-//   maxLoadKg: number;
-//   operationalStatus: string;
-// }
-
-// export interface TripStopResponse {
-//   tripStopId: string;
-//   tripId: string;
-//   outletId: string;
-//   outletCode: string;
-//   outletName: string;
-//   ownerName: string;
-//   contactNumber: string;
-//   address: string;
-//   latitude: number;
-//   longitude: number;
-//   stopSequence: number;
-//   plannedArrivalAt: string;
-//   actualArrivalAt: string;
-//   completedAt: string;
-//   status: string;
-//   failureReason: string | null;
-// }
+// Fetch all trips assigned to the agent for today
 export const getTodayTrip = async () => {
   const response = await api.get("/api/trips/today");
 
   return response.data;
 };
 
+// Fetch full details for a specific trip by ID
 export const getTripDetailsByID = async (tripID: string) => {
   const url = `/api/trips/${tripID}`;
   const response = await api.get(url);
@@ -79,6 +32,7 @@ export const getTripDetailsByID = async (tripID: string) => {
   return response.data;
 };
 
+// Update the status of a specific stop within a trip
 export const updateTripStopStatus = async (
   tripID: string,
   stopID: string,
@@ -96,6 +50,7 @@ export const updateTripStopStatus = async (
   return response.data;
 };
 
+// Update the overall status of a trip
 export const updateTripStatus = async (tripID: string, status: string) => {
   const response = await api.patch(`/api/trips/${tripID}/status`, {
     status: status,
@@ -104,12 +59,14 @@ export const updateTripStatus = async (tripID: string, status: string) => {
   return response.data;
 };
 
+// Fetch skipped stops for a given trip
 export const getSkippedStops = async (tripID: string) => {
   const response = await api.get(`api/trips/${tripID}/stops/skipped`);
 
   return response.data;
 };
 
+// Report a trip or stop issue with the agent's current location
 export const reportIssue = async (
   tripID: string,
   issueType: string,
@@ -118,12 +75,21 @@ export const reportIssue = async (
 ) => {
   const coordinates = await getCurrentLocation();
   const response = await api.post(`/api/trips/${tripID}/issues`, {
-    issueType:issueType,
-    tripStopId:tripStopId,
-    description:description,
+    issueType: issueType,
+    tripStopId: tripStopId,
+    description: description,
     latitude: coordinates.latitude,
     longitude: coordinates.longitude,
   });
+
+  return response.data;
+};
+
+
+export const CompletedTripSummary = async (
+) => {
+
+  const response = await api.get(`/api/trips/completed`);
 
   return response.data;
 };

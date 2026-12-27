@@ -5,10 +5,11 @@ import { useRouter } from 'expo-router';
 
 type Task = {
   label: string;
-  isAction?: boolean;       // renders as a pill button
+  isAction?: boolean;       
   onAction?: () => void;
 };
 
+// Checklist steps shown for each delivery stop
 const tasks: Task[] = [
   { label: 'Confirm the retail shop and delivery order' },
   { label: 'Verify products and quantities against the order' },
@@ -17,11 +18,14 @@ const tasks: Task[] = [
   { label: 'Capture payment invoice', isAction: true },
 ];
 
+// Interactive step-by-step checklist for completing a delivery
 export default function DeliveryChecklistComponent() {
+  // Track checked state for each task
   const [checked, setChecked] = useState<boolean[]>(tasks.map(() => false));
 
   const router = useRouter();
 
+  // Toggle a checklist item by index
   const toggleTask = (index: number) =>
     setChecked(prev => prev.map((v, i) => (i === index ? !v : v)));
 

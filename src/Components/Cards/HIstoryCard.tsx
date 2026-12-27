@@ -1,49 +1,78 @@
-import { View, Text, TouchableOpacity } from 'react-native'
-import React from 'react'
-import { useRouter } from 'expo-router';
+import { View, Text, TouchableOpacity } from "react-native";
+import React, { useCallback } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
 
-
-interface prop{
-  type:number
+interface Props {
+  type: number;
+  tripID: string;
+  tripDate: string;
 }
 
+const HistoryCard = ({ type, tripID, tripDate }: Props) => {
+  const router = useRouter();
 
-const HistoryCard = ({type}:prop) => {
-  const router = useRouter()
   return (
-    <View className='bg-[white] rounded-[24px] p-5 m-2 items-left justify-between border-2 border-[#E3E6EB]'>
-    
-    {type?<><Text className='font-Poppins-Medium text-xl'>Delivery : D099134</Text>
-      <Text className='font-Poppins-Light text-lg'>Area : Katubedda</Text>
-      <Text className='font-Poppins-Light text-lg'>Date : Monday,18 November</Text>
-</>:<><Text className='font-Poppins-Medium text-xl'>Pickup : P099134</Text>
-      <Text className='font-Poppins-Light text-lg'>Location : Kottawa CBL</Text>
-      <Text className='font-Poppins-Light text-lg'>Date : Monday,18 November</Text>
-</>}
-      
+    <View className="bg-[white] rounded-[24px] p-5 m-2 items-left justify-between border-2 border-[#E3E6EB]">
+      {type ? (
+        <View className="flex-row justify-between">
+          <View>
+            <Text className="font-Poppins-Medium text-xl">Delivery</Text>
+            <Text className="font-Poppins-Light text-xl">
+              {`TRIP-${tripID?.substring(30, 36)}` || "N/A"}
+            </Text>
+          </View>
 
+          <View>
+            <Text className="font-Poppins-Medium text-xl">
+              Date
+            </Text>
+            <Text className="font-Poppins-Light text-lg">
+            {tripDate}
+            </Text>
+          </View>
+        </View>
+      ) : (
+        <>
+          <Text className="font-Poppins-Medium text-xl">
+            Pickup : {`TRIP-${tripID?.substring(30, 36)}` || "N/A"}
+          </Text>
 
-      <TouchableOpacity className='bg-[#EAEEFC] my-4 p-2 rounded-[24px]'   onPress={() => {
-    if (type) {
-      router.push({
-        pathname: "/ActiveDeliveryDetails",
-        params: { type, isActive: 0 },
-      });
-    } else {
-      router.push({
-        pathname: "/ActivePickupDetails" as any,
-        params: { type, isActive: 0 },
-      });
-    }
-  }}>
-                    <Text className='text-center font-Poppins-Medium text-[#1F33AE]'>View Report</Text>
-                  </TouchableOpacity>
-      
-    
-    
+          <Text className="font-Poppins-Light text-lg">Date : {tripDate}</Text>
+        </>
+      )}
 
-  </View>
-  )
-}
+      <TouchableOpacity
+        activeOpacity={0.8}
+        disabled
+        className="bg-[#2A44D4] mt-5 py-3 rounded-2xl flex-row items-center justify-center"
+        onPress={() => {
+          if (type) {
+            router.push({
+              pathname: "/ActiveDeliveryDetails",
+              params: { type, isActive: 0, tripID },
+            });
+          } else {
+            router.push({
+              pathname: "/ActivePickupDetails" as any,
+              params: { type, isActive: 0, tripID },
+            });
+          }
+        }}
+      >
+        <Text className="text-white font-Poppins-Medium text-sm">
+          View Report
+        </Text>
 
-export default HistoryCard
+        <Ionicons
+          name="arrow-forward"
+          size={16}
+          color="white"
+          style={{ marginLeft: 8 }}
+        />
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+export default HistoryCard;

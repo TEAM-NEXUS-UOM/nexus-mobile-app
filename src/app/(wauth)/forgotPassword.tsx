@@ -14,16 +14,16 @@ const forgotPassword = () => {
       edges={["top", "left", "right"]}
     >
       <View className="flex-1 items-center justify-center">
-        
+
 
         <Text className="text-[#2A44D4] font-Poppins-SemiBold text-3xl text-center">
           Forgot Password?
         </Text>
 
         <Text className="text-gray-500 font-Poppins-Regular text-base text-center mt-4 px-4">
-        You will receieve a temporary password.</Text>
+          You will receive a temporary password.</Text>
         <Text className="text-gray-500 font-Poppins-Regular text-base text-center mt-1 px-4">
-        Sign-in and then setup a new password </Text>
+          Sign-in and then setup a new password </Text>
       </View>
 
       {/* Buttons */}
@@ -35,7 +35,7 @@ const forgotPassword = () => {
           <Text className="font-Poppins-Medium text-white text-lg">Request new password</Text>
         </Pressable>
 
-        
+
       </View>
     </SafeAreaView>
   );

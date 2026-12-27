@@ -1,21 +1,20 @@
-import {
-  View,
-  Text,
-  Pressable,
-  TouchableOpacity,
-  FlatList,
-} from "react-native";
-import React from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import {
+  FlatList,
+  Pressable,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import * as Progress from "react-native-progress";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-import DocumentsCard from "@/Components/Cards/DocumentsCard";
+import DocumentsCard from "@/components/Cards/DocumentsCard";
 import { LinearGradient } from "expo-linear-gradient";
 
 
-const ActiveDeliveryDetails = () => {
+const ActivePickupDetails = () => {
   const router = useRouter();
 
   const { isActive } = useLocalSearchParams<{
@@ -120,37 +119,37 @@ const ActiveDeliveryDetails = () => {
           </TouchableOpacity>
 
           <TouchableOpacity
-                      className="flex-1 bg-white my-2 p-3 rounded-[24px]"
-                      onPress={() => router.push({
-                        pathname: '/(supporttabs)/ViewOngoingRoute',
-                        params: {
-                          type:"pickup",
-                        },
-                      })}
-                    >
-                      <Text className="text-center font-Poppins-Medium">Open route</Text>
-                    </TouchableOpacity>
+            className="flex-1 bg-white my-2 p-3 rounded-[24px]"
+            onPress={() => router.push({
+              pathname: '/(supporttabs)/ViewOngoingRoute',
+              params: {
+                type: "pickup",
+              },
+            })}
+          >
+            <Text className="text-center font-Poppins-Medium">Open route</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Start Task / Report Issue */}
         {isActive === "1" ? (
           <TouchableOpacity
-                      className="flex-row items-center justify-center gap-2 bg-[white] my-2 p-3 rounded-[24px]"
-                      onPress={() =>
-                        router.push({
-                          pathname: "/(supporttabs)/ReportIssue",
-                          params: {
-                            // tripCompletePrecen,
-                            // tripID:tripData?.tripId
-                          },
-                        })
-                      }
-                    >
-                      {/* <Feather name="alert-triangle" size={16} color="#B91C1C" /> */}
-                      <Text className="text-center font-Poppins-Medium text-[#B91C1C]">
-                        Report an issue
-                      </Text>
-                    </TouchableOpacity>
+            className="flex-row items-center justify-center gap-2 bg-[white] my-2 p-3 rounded-[24px]"
+            onPress={() =>
+              router.push({
+                pathname: "/(supporttabs)/ReportIssue",
+                params: {
+                  // tripCompletePrecen,
+                  // tripID:tripData?.tripId
+                },
+              })
+            }
+          >
+            {/* <Feather name="alert-triangle" size={16} color="#B91C1C" /> */}
+            <Text className="text-center font-Poppins-Medium text-[#B91C1C]">
+              Report an issue
+            </Text>
+          </TouchableOpacity>
         ) : (
           <TouchableOpacity
             className="bg-white my-2 p-3 rounded-[24px]"
@@ -195,4 +194,4 @@ const ActiveDeliveryDetails = () => {
   );
 };
 
-export default ActiveDeliveryDetails;
+export default ActivePickupDetails;

@@ -1,31 +1,20 @@
-import {
-  View,
-  Text,
-  Pressable,
-  TouchableOpacity,
-  FlatList,
-  Image,
-  TextInput,
-} from "react-native";
-import React, { useState } from "react";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import ProductDetailsCard from "@/Components/Cards/ProductDetailsCard";
+import ProductDetailsCard from "@/components/Cards/ProductDetailsCard";
+import { StopItem } from "@/services/tripService";
 import EvilIcons from "@expo/vector-icons/EvilIcons";
-import { stopItem } from "@/services/tripService";
+import MaterialIcons from "@expo/vector-icons/MaterialIcons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { FlatList, Pressable, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
+// Screen displaying the list of products for a delivery stop
 const ProductDetails = () => {
   const router = useRouter();
   const { productDetails } = useLocalSearchParams<{ productDetails: string }>();
 
-  const productDetailsList : stopItem[] = JSON.parse(productDetails as string)
-  const list = [1, 2, 3, 4, 5, 6, 7, 8];
-  const [number, setNumber] = useState(0);
-  const changeCount = (n: number) => {
-    setNumber((prev) => prev + n);
-  };
+  // Parse product items passed via route params
+  const productDetailsList: StopItem[] = JSON.parse(productDetails as string);
 
+  // Search bar rendered above the product list
   const searchComponent = (
     <>
       <View className="flex-row bg-white p-4 rounded-[14px] my-4 border-2 border-[#E3E6EB] items-center">
@@ -41,6 +30,7 @@ const ProductDetails = () => {
   );
   return (
     <SafeAreaView className="flex-1 p-4" edges={["top", "left", "right"]}>
+      {/* Top navigation bar */}
       <View className="flex-row items-center justify-center relative mb-2">
         <Pressable
           className="absolute left-0 bg-white p-2 rounded-full"
@@ -52,11 +42,17 @@ const ProductDetails = () => {
         <Text className="text-xl font-Poppins-Medium">ABC Stores</Text>
       </View>
 
+      {/* Product items list */}
       <FlatList
         ListHeaderComponent={searchComponent}
         showsVerticalScrollIndicator={false}
         data={productDetailsList}
-        renderItem={({ index,item }) => <ProductDetailsCard name={item.productName} quntity={item.allocatedQty}/>}
+        renderItem={({ index, item }) => (
+          <ProductDetailsCard
+            name={item.productName || ""}
+            quantity={item.allocatedQty || 0}
+          />
+        )}
       />
     </SafeAreaView>
   );
